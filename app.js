@@ -47,7 +47,7 @@ function counts(){const n=list.length,no=lone().length;$('n-all').textContent=n;
   $('h-ds').textContent='सध्या: '+Card.DS[set.dsg][0]+', '+(set.ori==='p'?'उभे':'आडवे');$('lc').textContent=n;$('sum').textContent=n?n+' विद्यार्थी'+(no?', त्यापैकी '+no+' फोटो बाकी':', सर्व फोटोंसह'):'अजून कोणी जोडलेले नाही.';$('fq').textContent=queue?no+' बाकी':''}
 
 /* card preview and design */
-const DEMO={name:'आरव संदीप पाटील',cls:'5',div:'अ',roll:'12',dob:'14/08/2016',mob:'98XXXXXX55',addr:'नमुना गाव'};
+const DEMO={name:'प्रमोद ऋषिकेश भारती',cls:'5',div:'अ',roll:'12',dob:'14/08/2016',mob:'98XXXXXX55',addr:'नमुना गाव'};
 const conf=()=>Object.assign({},set,{sname:set.sname||'आपल्या शाळेचे नाव',saddr:set.saddr||'गाव, तालुका, जिल्हा',auth:'मुख्याध्यापक'});
 let prevT;function prev(){clearTimeout(prevT);prevT=setTimeout(()=>{if($('p-add').hidden)return;const src=curSrc||full||cur.th;$('fix').hidden=!src;Card.show($('cv'),Object.assign({},cur,{src:src}),conf(),.6).catch(()=>{})},180)}
 $('ds').innerHTML=Object.keys(Card.DS).map(d=>'<button type="button" data-d="'+d+'"><canvas></canvas>'+Card.DS[d][0]+'</button>').join('');
@@ -118,7 +118,7 @@ if(!Card.DS[set.dsg])set.dsg=2;
 for(const k of ['sname','saddr'])$(k).oninput=e=>{set[k]=e.target.value;kv('set',set);counts()};
 
 /* updates: reload by itself when nothing is being typed, otherwise offer a button */
-const VER=5;let reg=null,had=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),fresh=false;$('ver').textContent='आवृत्ती '+VER;
+const VER=6;let reg=null,had=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),fresh=false;$('ver').textContent='आवृत्ती '+VER;
 const idle=()=>!busy&&!curSrc&&!queue&&!cur.id&&!F.some(k=>cur[k]);
 if(navigator.serviceWorker){navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had){had=true;return}if(fresh)return;fresh=true;if(idle())location.reload();else{$('upd').textContent='नवीन आवृत्ती आली आहे, सुरू करा';toast('नवीन आवृत्ती आली आहे. जतन केल्यावर मुख्य पानावरून सुरू करा.')}});
   let last=Date.now();document.addEventListener('visibilitychange',()=>{if(document.hidden||!reg)return;if(fresh&&idle())location.reload();else if(Date.now()-last>300000){last=Date.now();reg.update().catch(()=>{})}})}
