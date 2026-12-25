@@ -53,7 +53,7 @@ let prevT;function prev(){clearTimeout(prevT);prevT=setTimeout(()=>{if($('p-add'
 $('ds').innerHTML=Object.keys(Card.DS).map(d=>'<button type="button" data-d="'+d+'"><canvas></canvas>'+Card.DS[d][0]+'</button>').join('');
 $('col').innerHTML=Card.COL.map((c,i)=>'<button type="button" data-c="'+c+'" aria-label="रंग '+(i+1)+'"></button>').join('');
 for(const b of $('col').children)b.style.background='linear-gradient(120deg,'+b.dataset.c+' 60%,'+Card.ACC[b.dataset.c]+' 61%)';
-function design(){const mark=(b,on)=>{b.className=on?'on':'';b.setAttribute('aria-pressed',on)};for(const b of $('ori').children)mark(b,b.dataset.o===set.ori);for(const b of $('col').children)mark(b,b.dataset.c===set.col);$('year').value=set.year;$('nologo').hidden=!set.logo;$('logol').textContent=set.logo?'लोगो बदला':'शाळेचा लोगो';
+function design(){const mark=(b,on)=>{b.className=on?'on':'';b.setAttribute('aria-pressed',on)};for(const b of $('ori').children)mark(b,b.dataset.o===set.ori);for(const b of $('col').children)mark(b,b.dataset.c===set.col);$('year').value=set.year;$('nologo').hidden=!set.logo;$('nosign').hidden=$('sig').hidden=!set.sign;if(set.sign)$('sigv').src=set.sign;$('signl').textContent=set.sign?'सही बदला':'सहीचा फोटो निवडा';$('logol').textContent=set.logo?'लोगो बदला':'शाळेचा लोगो';
   for(const b of $('ds').children){mark(b,+b.dataset.d===set.dsg);Card.show(b.firstChild,DEMO,Object.assign(conf(),{dsg:+b.dataset.d}),.4).catch(()=>{})}}
 const change=()=>{kv('set',set);design();counts()};
 $('ori').onclick=e=>{if(e.target.dataset.o){set.ori=e.target.dataset.o;change()}};
@@ -61,6 +61,18 @@ $('col').onclick=e=>{if(e.target.dataset.c){set.col=e.target.dataset.c;change()}
 $('ds').onclick=e=>{const b=e.target.closest('button');if(b){set.dsg=+b.dataset.d;change()}};
 $('year').oninput=e=>{set.year=e.target.value;kv('set',set)};
 $('nologo').onclick=()=>{delete set.logo;change()};
+$('nosign').onclick=()=>{const o=set.sign;delete set.sign;change();toast('सही काढली',()=>{set.sign=o;change()})};
+/* signature photo -> ink only: paper brightness is measured per cell, so shadows on the paper drop out */
+function ink(i){const k=Math.min(1,700/Math.max(i.naturalWidth,i.naturalHeight)),w=Math.max(1,Math.round(i.naturalWidth*k)),h=Math.max(1,Math.round(i.naturalHeight*k)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(i,0,0,w,h);
+  const im=g.getImageData(0,0,w,h),p=im.data,S=40,cw=Math.ceil(w/S),ch=Math.ceil(h/S),bg=[],L=j=>p[j]*.3+p[j+1]*.59+p[j+2]*.11;
+  for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const v=[];for(let b=y*S;b<Math.min(h,y*S+S);b+=2)for(let a=x*S;a<Math.min(w,x*S+S);a+=2)v.push(L((b*w+a)*4));v.sort((m,n)=>m-n);bg.push(Math.max(40,v[Math.floor(v.length*.85)]))}
+  const at=(x,y)=>bg[Math.min(ch-1,Math.max(0,y))*cw+Math.min(cw-1,Math.max(0,x))],row=new Uint32Array(h),col=new Uint32Array(w);let n=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const j=(y*w+x)*4,fx=x/S-.5,fy=y/S-.5,x0=Math.floor(fx),y0=Math.floor(fy),u=fx-x0,v=fy-y0,b=(at(x0,y0)*(1-u)+at(x0+1,y0)*u)*(1-v)+(at(x0,y0+1)*(1-u)+at(x0+1,y0+1)*u)*v;
+    const t=Math.max(0,Math.min(1,(.84-L(j)/b)/.26));p[j]*=.7;p[j+1]*=.7;p[j+2]*=.8;p[j+3]=Math.round(t*255);if(t>.5){n++;row[y]++;col[x]++}}
+  const share=n/(w*h);if(share<.0008||share>.3)return null;g.putImageData(im,0,0);
+  const edge=(q)=>{let s=0,e=q.length-1;while(s<e&&q[s]<2)s++;while(e>s&&q[e]<2)e--;return [Math.max(0,s-4),Math.min(q.length,e+5)]},X=edge(col),Y=edge(row),W=X[1]-X[0],H=Y[1]-Y[0];if(W<20||H<8)return null;
+  const o=document.createElement('canvas'),z=Math.min(1,480/W);o.width=Math.round(W*z);o.height=Math.max(1,Math.round(H*z));o.getContext('2d').drawImage(c,X[0],Y[0],W,H,0,0,o.width,o.height);return o.toDataURL('image/png')}
+$('sign').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f);try{const s=ink(await load(u));if(!s){toast('सही स्पष्ट दिसत नाही. कोऱ्या पांढऱ्या कागदावर जवळून फोटो काढा.');return}set.sign=s;change();toast('सही जोडली. वरच्या कार्डांमध्ये तपासा.')}catch(x){toast('हे चित्र उघडता आले नाही.')}finally{URL.revokeObjectURL(u)}};
 $('logo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f);try{const i=await load(u),k=Math.min(1,300/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);set.logo=c.toDataURL('image/png');change()}catch(x){toast('हे चित्र उघडता आले नाही.')}finally{URL.revokeObjectURL(u)}};
 
 /* form */
@@ -112,13 +124,13 @@ $('share').onclick=async()=>{let f=made;if(!f){f=await prep($('share'));if(!f)re
   try{await navigator.share({files:[f]});made=null;$('share').textContent='WhatsApp / ईमेलने पाठवा'}catch(x){if(x.name==='NotAllowedError'&&!made){made=f;$('share').textContent='फाइल तयार आहे, पाठवण्यासाठी पुन्हा दाबा'}else if(x.name!=='AbortError'){made=null;down(f)}}};
 window.addEventListener('hashchange',()=>{made=null;$('share').textContent='WhatsApp / ईमेलने पाठवा'});
 let wipeT=0;$('wipe').onclick=async()=>{if(!list.length){toast('हटवण्यासाठी माहिती नाही.');return}if(Date.now()-wipeT>6000){wipeT=Date.now();$('wipe').textContent='खात्री असल्यास पुन्हा दाबा, माहिती परत येणार नाही';setTimeout(()=>{$('wipe').textContent='या फोनमधील सर्व माहिती हटवा'},6000);return}
-  wipeT=0;const n=list.length;try{await tx(['st','ph','kv'],'readwrite',t=>{t.objectStore('st').clear();t.objectStore('ph').clear();t.objectStore('kv').delete('draft')})}catch(x){toast('माहिती हटवता आली नाही. पुन्हा प्रयत्न करा.');return}clearTimeout(draftT);list=[];for(const k in mem)delete mem[k];cur={};curSrc=null;full=null;queue=false;$('ok').checked=false;fill();toast(n+' विद्यार्थ्यांची माहिती हटवली')};
+  wipeT=0;const n=list.length;try{await tx(['st','ph','kv'],'readwrite',t=>{t.objectStore('st').clear();t.objectStore('ph').clear();t.objectStore('kv').delete('draft');const c=Object.assign({},set);delete c.sign;t.objectStore('kv').put(c,'set')});delete set.sign}catch(x){toast('माहिती हटवता आली नाही. पुन्हा प्रयत्न करा.');return}clearTimeout(draftT);list=[];for(const k in mem)delete mem[k];cur={};curSrc=null;full=null;queue=false;$('ok').checked=false;fill();toast(n+' विद्यार्थ्यांची माहिती हटवली')};
 
 if(!Card.DS[set.dsg])set.dsg=2;
 for(const k of ['sname','saddr'])$(k).oninput=e=>{set[k]=e.target.value;kv('set',set);counts()};
 
 /* updates: reload by itself when nothing is being typed, otherwise offer a button */
-const VER=6;let reg=null,had=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),fresh=false;$('ver').textContent='आवृत्ती '+VER;
+const VER=7;let reg=null,had=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),fresh=false;$('ver').textContent='आवृत्ती '+VER;
 const idle=()=>!busy&&!curSrc&&!queue&&!cur.id&&!F.some(k=>cur[k]);
 if(navigator.serviceWorker){navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had){had=true;return}if(fresh)return;fresh=true;if(idle())location.reload();else{$('upd').textContent='नवीन आवृत्ती आली आहे, सुरू करा';toast('नवीन आवृत्ती आली आहे. जतन केल्यावर मुख्य पानावरून सुरू करा.')}});
   let last=Date.now();document.addEventListener('visibilitychange',()=>{if(document.hidden||!reg)return;if(fresh&&idle())location.reload();else if(Date.now()-last>300000){last=Date.now();reg.update().catch(()=>{})}})}
