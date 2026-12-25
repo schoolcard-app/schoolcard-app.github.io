@@ -4,7 +4,8 @@
 const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const F=['name','cls','div','roll','dob','mob','blood','addr'],PAGE=40;
 const NO='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 90"><path fill="#bfe3fb" d="M0 0h70v90H0z"/><circle cx="35" cy="36" r="15" fill="#143d94"/><path d="M8 90a27 30 0 0 1 54 0z" fill="#143d94"/></svg>');
-let set={sname:'',saddr:''},list=[],cur={},curSrc=null,queue=false,shown=PAGE,draftT,toastT,busy=false;
+const now=new Date(),Y=now.getFullYear()-(now.getMonth()<5?1:0);
+let set={sname:'',saddr:'',dsg:2,col:Card.COL[0],ori:'l',year:Y+'-'+String(Y+1).slice(2)},list=[],cur={},curSrc=null,full=null,queue=false,shown=PAGE,draftT,toastT,busy=false;
 const mem={};   /* photos, only when the browser refuses storage */
 const nid=()=>Date.now()+'-'+Math.random().toString(36).slice(2,9);
 const klass=s=>[s.cls,s.div].filter(Boolean).join(' - ');
@@ -32,35 +33,52 @@ const draft=()=>{clearTimeout(draftT);draftT=setTimeout(()=>kv('draft',{c:cur,p:
 const load=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
 function scale(i,max,q){const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);const r=c.toDataURL('image/jpeg',q);c.width=c.height=0;return r}
 async function take(e){const f=e.target.files[0],at=cur;e.target.value='';if(!f)return;const u=URL.createObjectURL(f);
-  try{const big=scale(await load(u),800,.85);at.th=scale(await load(big),110,.7);at.ph=1;if(at===cur){curSrc=big;$('pv').src=big;draft()}}catch(x){toast('हा फोटो उघडता आला नाही. JPG किंवा PNG निवडा.')}finally{URL.revokeObjectURL(u)}}
+  try{const big=scale(await load(u),800,.85);at.th=scale(await load(big),110,.7);at.ph=1;at.z=1;at.x=.5;at.y=.35;if(at===cur){curSrc=big;$('pv').src=big;draft();prev()}}catch(x){toast('हा फोटो उघडता आला नाही. JPG किंवा PNG निवडा.')}finally{URL.revokeObjectURL(u)}}
 $('cam').onchange=$('gal').onchange=take;
 
 /* screens: the hash is the screen, so the phone's Back button works */
-const TABS=['home','add','list','excel','send'];
+const TABS=['home','design','add','list','excel','send'];
 function go(){const h=location.hash.slice(1),t=TABS.indexOf(h)<0?'home':h;for(const x of TABS)$('p-'+x).hidden=x!==t;
-  document.querySelectorAll('nav a').forEach(a=>{const on=a.dataset.t===(t==='excel'?'list':t);a.className=on?'on':'';if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(t==='list'){shown=PAGE;rows()}counts();window.scrollTo(0,0)}
+  document.querySelectorAll('nav a').forEach(a=>{const on=a.dataset.t===(t==='excel'?'list':t==='design'?'home':t);a.className=on?'on':'';if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(t==='list'){shown=PAGE;rows()}if(t==='design')design();if(t==='add')prev();counts();window.scrollTo(0,0)}
 window.addEventListener('hashchange',go);
 const to=t=>{if(location.hash==='#'+t)go();else location.hash=t};
 function counts(){const n=list.length,no=lone().length;$('n-all').textContent=n;$('n-ph').textContent=n-no;$('n-no').textContent=no;$('resume').hidden=!no;$('resume').textContent=no+' फोटो बाकी, सुरू करा';$('h-school').textContent=set.sname||'ओळखपत्रासाठी माहिती व फोटो';
-  $('lc').textContent=n;$('sum').textContent=n?n+' विद्यार्थी'+(no?', त्यापैकी '+no+' फोटो बाकी':', सर्व फोटोंसह'):'अजून कोणी जोडलेले नाही.';$('fq').textContent=queue?no+' बाकी':''}
+  $('h-ds').textContent='सध्या: '+Card.DS[set.dsg][0]+', '+(set.ori==='p'?'उभे':'आडवे');$('lc').textContent=n;$('sum').textContent=n?n+' विद्यार्थी'+(no?', त्यापैकी '+no+' फोटो बाकी':', सर्व फोटोंसह'):'अजून कोणी जोडलेले नाही.';$('fq').textContent=queue?no+' बाकी':''}
+
+/* card preview and design */
+const DEMO={name:'आरव संदीप पाटील',cls:'5',div:'अ',roll:'12',dob:'14/08/2016',mob:'98XXXXXX55',addr:'नमुना गाव'};
+const conf=()=>Object.assign({},set,{sname:set.sname||'आपल्या शाळेचे नाव',saddr:set.saddr||'गाव, तालुका, जिल्हा',auth:'मुख्याध्यापक'});
+let prevT;function prev(){clearTimeout(prevT);prevT=setTimeout(()=>{if($('p-add').hidden)return;const src=curSrc||full||cur.th;$('fix').hidden=!src;Card.show($('cv'),Object.assign({},cur,{src:src}),conf(),.6).catch(()=>{})},180)}
+$('ds').innerHTML=Object.keys(Card.DS).map(d=>'<button type="button" data-d="'+d+'"><canvas></canvas>'+Card.DS[d][0]+'</button>').join('');
+$('col').innerHTML=Card.COL.map((c,i)=>'<button type="button" data-c="'+c+'" aria-label="रंग '+(i+1)+'"></button>').join('');
+for(const b of $('col').children)b.style.background='linear-gradient(120deg,'+b.dataset.c+' 60%,'+Card.ACC[b.dataset.c]+' 61%)';
+function design(){const mark=(b,on)=>{b.className=on?'on':'';b.setAttribute('aria-pressed',on)};for(const b of $('ori').children)mark(b,b.dataset.o===set.ori);for(const b of $('col').children)mark(b,b.dataset.c===set.col);$('year').value=set.year;$('nologo').hidden=!set.logo;$('logol').textContent=set.logo?'लोगो बदला':'शाळेचा लोगो';
+  for(const b of $('ds').children){mark(b,+b.dataset.d===set.dsg);Card.show(b.firstChild,DEMO,Object.assign(conf(),{dsg:+b.dataset.d}),.4).catch(()=>{})}}
+const change=()=>{kv('set',set);design();counts()};
+$('ori').onclick=e=>{if(e.target.dataset.o){set.ori=e.target.dataset.o;change()}};
+$('col').onclick=e=>{if(e.target.dataset.c){set.col=e.target.dataset.c;change()}};
+$('ds').onclick=e=>{const b=e.target.closest('button');if(b){set.dsg=+b.dataset.d;change()}};
+$('year').oninput=e=>{set.year=e.target.value;kv('set',set)};
+$('nologo').onclick=()=>{delete set.logo;change()};
+$('logo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f);try{const i=await load(u),k=Math.min(1,300/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);set.logo=c.toDataURL('image/png');change()}catch(x){toast('हे चित्र उघडता आले नाही.')}finally{URL.revokeObjectURL(u)}};
 
 /* form */
 $('chips').innerHTML=[1,2,3,4,5,6,7,8,9,10].map(n=>'<button type="button" data-c="'+n+'">'+n+'</button>').join('');
 function chips(){for(const b of $('chips').children){const on=b.dataset.c===String(cur.cls||'');b.className=on?'on':'';b.setAttribute('aria-pressed',on)}}
-$('chips').onclick=e=>{const c=e.target.dataset.c;if(c){cur.cls=c;$('f-cls').value=c;chips();draft()}};
-function fill(){for(const k of F)$('f-'+k).value=cur[k]||'';$('pv').src=curSrc||cur.th||NO;$('fh').textContent=cur.id?(queue?'फोटो काढा':'माहिती बदला'):'नवीन विद्यार्थी';$('save').textContent=cur.id&&!queue?'बदल जतन करा':'जतन करा व पुढचा';$('err').textContent='';chips();counts()}
-$('form').oninput=e=>{const k=e.target.id.slice(2);if(e.target.id.slice(0,2)!=='f-')return;cur[k]=e.target.value;if(k==='cls')chips();$('err').textContent='';draft()};
-function edit(s,q){queue=!!q;cur=Object.assign({},s);curSrc=null;fill();to('add');const at=cur;if(s.ph)photo(s.id).then(p=>{if(at===cur&&p&&!curSrc)$('pv').src=p})}
+$('chips').onclick=e=>{const c=e.target.dataset.c;if(c){cur.cls=c;$('f-cls').value=c;chips();draft();prev()}};
+function fill(){for(const k of F)$('f-'+k).value=cur[k]||'';$('pv').src=curSrc||cur.th||NO;$('fh').textContent=cur.id?(queue?'फोटो काढा':'माहिती बदला'):'नवीन विद्यार्थी';$('save').textContent=cur.id&&!queue?'बदल जतन करा':'जतन करा व पुढचा';$('err').textContent='';$('r-z').value=cur.z||1;$('r-x').value=cur.x==null?.5:cur.x;$('r-y').value=cur.y==null?.35:cur.y;chips();counts();prev()}
+$('form').oninput=e=>{const k=e.target.id.slice(2);if(e.target.id.slice(0,2)==='r-'){cur[k]=+e.target.value;draft();prev();return}if(e.target.id.slice(0,2)!=='f-')return;cur[k]=e.target.value;if(k==='cls')chips();$('err').textContent='';draft();prev()};
+function edit(s,q){queue=!!q;cur=Object.assign({},s);curSrc=null;full=null;fill();to('add');const at=cur;if(s.ph)photo(s.id).then(p=>{if(at===cur&&p&&!curSrc){full=p;$('pv').src=p;prev()}})}
 $('form').onsubmit=async e=>{e.preventDefault();if(busy)return;for(const k of F)cur[k]=String(cur[k]||'').trim();
   const bad=!cur.name?['name','विद्यार्थ्याचे नाव भरा.']:!cur.cls?['cls','इयत्ता निवडा.']:cur.mob&&!/^[0-9०-९]{10}$/.test(cur.mob.replace(/[\s-]/g,''))?['mob','मोबाईल क्रमांक 10 अंकी असावा, किंवा रिकामा ठेवा.']:null;
   if(bad){$('err').textContent=bad[1];$('f-'+bad[0]).focus();return}
   busy=true;$('save').disabled=true;const s=cur,was=!!s.id,q=queue;if(!was)s.id=nid();const i=list.findIndex(a=>a.id===s.id);if(i<0)list.push(s);else list[i]=s;
   const saved=await put(s,curSrc);busy=false;$('save').disabled=false;if(saved)toast(s.name+' जतन झाले'+(s.ph?'':' (फोटो बाकी)'));
   const nx=q?lone().sort(cmp).find(a=>a.id!==s.id):null;
-  if(nx)edit(nx,true);else{queue=false;curSrc=null;cur=was?{}:{cls:s.cls,div:s.div,roll:/^\d+$/.test(s.roll)?String(+s.roll+1):''};fill();if(was)to(q?'home':'list')}
+  if(nx)edit(nx,true);else{queue=false;curSrc=null;full=null;cur=was?{}:{cls:s.cls,div:s.div,roll:/^\d+$/.test(s.roll)?String(+s.roll+1):''};fill();if(was)to(q?'home':'list')}
   draft();window.scrollTo(0,0)};
-$('clr').onclick=()=>{const o=cur,p=curSrc,q=queue;cur={};curSrc=null;queue=false;fill();draft();toast('फॉर्म रिकामा केला',()=>{cur=o;curSrc=p;queue=q;fill();draft()})};
+$('clr').onclick=()=>{const o=cur,p=curSrc,q=queue,u=full;cur={};curSrc=null;full=null;queue=false;fill();draft();toast('फॉर्म रिकामा केला',()=>{cur=o;curSrc=p;full=u;queue=q;fill();draft()})};
 $('resume').onclick=()=>{const n=lone().sort(cmp)[0];if(n)edit(n,true)};
 for(const a of document.querySelectorAll('a[href="#add"]'))a.addEventListener('click',()=>{if(queue){queue=false;cur={};curSrc=null;fill();draft()}});
 
@@ -70,7 +88,7 @@ function rows(){list.sort(cmp);const q=$('q').value.trim().toLowerCase(),v=q?lis
   $('more').hidden=v.length<=shown;counts()}
 let qt;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>{shown=PAGE;rows()},150)};$('more').onclick=()=>{shown+=PAGE;rows()};
 $('rows').onclick=async e=>{const i=e.target.dataset.e,d=e.target.dataset.d;if(i){edit(list.find(s=>s.id===i));draft()}
-  if(d){const s=list.find(a=>a.id===d),p=s.ph?await photo(d):null;list=list.filter(a=>a!==s);del(d);if(cur.id===d){cur={};curSrc=null;fill();draft()}rows();toast(s.name+' हटवले',()=>{list.push(s);put(s,p);rows()})}};
+  if(d){const s=list.find(a=>a.id===d),p=s.ph?await photo(d):null;list=list.filter(a=>a!==s);del(d);if(cur.id===d){cur={};curSrc=null;full=null;fill();draft()}rows();toast(s.name+' हटवले',()=>{list.push(s);put(s,p);rows()})}};
 
 /* Excel */
 $('imp').onclick=async()=>{const add=[];let bad=0;$('paste').value.split(/\r?\n/).filter(l=>l.trim()).forEach((l,i)=>{const c=(l.indexOf('\t')>=0?l.split('\t'):l.split(',')).map(a=>a.trim().replace(/^"|"$/g,''));if(!i&&/नाव|name/i.test(c[0]))return;if(!c[0]||!c[1]){bad++;return}
@@ -82,7 +100,7 @@ $('imp').onclick=async()=>{const add=[];let bad=0;$('paste').value.split(/\r?\n/
 let made=null;
 async function build(){if(!set.sname.trim()){toast('आधी शाळेचे नाव भरा.');to('home');$('sname').focus();return null}if(!list.length){toast('आधी विद्यार्थी जोडा.');to('add');return null}if(!$('ok').checked){toast('परवानगीच्या चौकटीत खूण करा.');return null}
   const parts=['{"app":"icard","school":'+JSON.stringify(set)+',"list":['];let n=0;
-  for(const s of list){const o={id:s.id};for(const k of F)o[k]=s[k]||'';if(s.ph){const p=await photo(s.id);if(p){o.src=p;o.z=1;o.x=.5;o.y=.35}else throw new Error('photo')}parts.push((n++?',':'')+JSON.stringify(o))}
+  for(const s of list){const o={id:s.id};for(const k of F)o[k]=s[k]||'';if(s.ph){const p=await photo(s.id);if(p){o.src=p;o.z=s.z||1;o.x=s.x==null?.5:s.x;o.y=s.y==null?.35:s.y}else throw new Error('photo')}parts.push((n++?',':'')+JSON.stringify(o))}
   parts.push(']}');const c=Array.from(new Set(list.map(s=>[s.cls,s.div].filter(Boolean).join('-')))),d=new Date();
   const name=('icard '+set.sname.trim().slice(0,30)+' '+(c.length<4?c.join(' '):'sarva')+' '+d.getDate()+'-'+(d.getMonth()+1)).replace(/[^0-9A-Za-z\u0900-\u097F ._-]/g,'').trim()+'.txt';
   return new File(parts,name,{type:'text/plain'})}
@@ -94,8 +112,9 @@ $('share').onclick=async()=>{let f=made;if(!f){f=await prep($('share'));if(!f)re
   try{await navigator.share({files:[f]});made=null;$('share').textContent='WhatsApp / ईमेलने पाठवा'}catch(x){if(x.name==='NotAllowedError'&&!made){made=f;$('share').textContent='फाइल तयार आहे, पाठवण्यासाठी पुन्हा दाबा'}else if(x.name!=='AbortError'){made=null;down(f)}}};
 window.addEventListener('hashchange',()=>{made=null;$('share').textContent='WhatsApp / ईमेलने पाठवा'});
 let wipeT=0;$('wipe').onclick=async()=>{if(!list.length){toast('हटवण्यासाठी माहिती नाही.');return}if(Date.now()-wipeT>6000){wipeT=Date.now();$('wipe').textContent='खात्री असल्यास पुन्हा दाबा, माहिती परत येणार नाही';setTimeout(()=>{$('wipe').textContent='या फोनमधील सर्व माहिती हटवा'},6000);return}
-  wipeT=0;const n=list.length;try{await tx(['st','ph','kv'],'readwrite',t=>{t.objectStore('st').clear();t.objectStore('ph').clear();t.objectStore('kv').delete('draft')})}catch(x){toast('माहिती हटवता आली नाही. पुन्हा प्रयत्न करा.');return}clearTimeout(draftT);list=[];for(const k in mem)delete mem[k];cur={};curSrc=null;queue=false;$('ok').checked=false;fill();toast(n+' विद्यार्थ्यांची माहिती हटवली')};
+  wipeT=0;const n=list.length;try{await tx(['st','ph','kv'],'readwrite',t=>{t.objectStore('st').clear();t.objectStore('ph').clear();t.objectStore('kv').delete('draft')})}catch(x){toast('माहिती हटवता आली नाही. पुन्हा प्रयत्न करा.');return}clearTimeout(draftT);list=[];for(const k in mem)delete mem[k];cur={};curSrc=null;full=null;queue=false;$('ok').checked=false;fill();toast(n+' विद्यार्थ्यांची माहिती हटवली')};
 
+if(!Card.DS[set.dsg])set.dsg=2;
 for(const k of ['sname','saddr'])$(k).oninput=e=>{set[k]=e.target.value;kv('set',set);counts()};
 
 /* install */
@@ -105,7 +124,7 @@ $('inst').onclick=()=>{if(ask){ask.prompt();ask=null;$('inst').hidden=true}};
 (async()=>{fill();go();
   try{const r=await Promise.all([tx(['kv'],'readonly',t=>t.objectStore('kv').get('set')),tx(['st'],'readonly',t=>t.objectStore('st').getAll()),tx(['kv'],'readonly',t=>t.objectStore('kv').get('draft'))]);
     if(r[0]&&!set.sname)set=Object.assign(set,r[0]);$('sname').value=set.sname;$('saddr').value=set.saddr;list=r[1].concat(list);
-    const d=r[2];if(d&&!cur.name&&!curSrc){cur=d.c||d;curSrc=d.p||cur.src||null;delete cur.src}fill();go();
+    const d=r[2];if(d&&!cur.name&&!curSrc){cur=d.c||d;curSrc=d.p||cur.src||null;delete cur.src;if(cur.id&&cur.ph&&!curSrc){const at=cur;photo(cur.id).then(p=>{if(at===cur&&p&&!curSrc){full=p;$('pv').src=p;prev()}})}}fill();go();
     for(const s of list.filter(s=>s.ph&&!s.th)){const p=await photo(s.id);if(p){s.th=scale(await load(p),110,.7);await put(s)}}
   }catch(x){lost()}
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});

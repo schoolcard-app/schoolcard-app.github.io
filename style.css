@@ -64,3 +64,17 @@ nav svg{display:block;width:26px;height:26px;margin:0 auto;fill:currentColor}
 nav .on{color:#143d94;border-top-color:#ff6b57}
 #toast{position:fixed;left:14px;right:14px;bottom:88px;max-width:600px;margin:0 auto;background:#14213d;color:#fff;border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:3}
 #tu{font-family:inherit;font-size:16px;font-weight:700;color:#ffc936;background:none;border:0;min-height:44px;margin-left:12px;white-space:nowrap}
+.pre{background:#d9f0ff;border-radius:16px;margin-top:22px;padding:14px 16px 16px;text-align:center}
+.pre h2{margin:0 0 10px}
+#cv{display:block;margin:0 auto;max-width:100%;max-height:440px;border-radius:12px;background:#fff}
+.fix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:12px;text-align:left}
+input[type=range]{padding:0;min-height:40px;background:none;border:0}
+.seg button,.ds button{font-family:inherit;font-size:17px;font-weight:700;color:#14213d;background:#fff;border:2px solid #7f97c9;border-radius:12px;min-height:48px;padding:8px}
+.seg .on{background:#ffc936;border-color:#14213d}
+.seg{margin-top:6px}
+.cl{display:flex;flex-wrap:wrap;margin:6px -5px 0}
+.cl button{width:52px;height:48px;margin:5px;border:3px solid #fff;border-radius:12px;padding:0}
+.cl .on{border-color:#14213d}
+.ds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:12px;margin-top:6px}
+.ds canvas{display:block;width:100%;margin-bottom:6px;border-radius:5px}
+.ds .on{border-color:#ff6b57;background:#fff1ee;border-width:4px;padding:6px}

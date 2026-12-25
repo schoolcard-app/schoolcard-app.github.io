@@ -28,10 +28,22 @@
     <label>शाळेचे नाव<input id="sname" autocomplete="off"></label>
     <label>गाव, तालुका, जिल्हा<input id="saddr" autocomplete="off"></label>
     <h2>पुढे काय करायचे</h2>
-    <a class="step" href="#add"><i>1</i><span><b>विद्यार्थी जोडा</b>एकेक विद्यार्थी, फोटोसह</span></a>
-    <a class="step" href="#excel"><i>2</i><span><b>किंवा Excel मधून वर्ग आणा</b>मग फक्त फोटो काढा</span></a>
-    <a class="step" href="#send"><i>3</i><span><b>फाइल पाठवा</b>सर्व झाल्यावर एकदाच</span></a>
+    <a class="step" href="#design"><i>1</i><span><b>कार्डचे डिझाईन निवडा</b><span id="h-ds"></span></span></a>
+    <a class="step" href="#add"><i>2</i><span><b>विद्यार्थी जोडा</b>एकेक विद्यार्थी, फोटोसह</span></a>
+    <a class="step" href="#excel"><i>3</i><span><b>किंवा Excel मधून वर्ग आणा</b>मग फक्त फोटो काढा</span></a>
+    <a class="step" href="#send"><i>4</i><span><b>फाइल पाठवा</b>सर्व झाल्यावर एकदाच</span></a>
   </div>
+</section>
+
+<section id="p-design" hidden>
+  <div class="bar"><div class="w"><h1>कार्डचे डिझाईन</h1></div></div>
+  <div class="w"><p class="note">निवडलेले डिझाईन सर्व विद्यार्थ्यांच्या कार्डांना लागू होते.</p>
+  <span class="lb">कार्डची दिशा</span><div class="two seg" id="ori"><button type="button" data-o="l">आडवे</button><button type="button" data-o="p">उभे</button></div>
+  <span class="lb">रंग</span><div class="cl" id="col"></div>
+  <span class="lb">डिझाईन</span><div class="ds" id="ds"></div>
+  <div class="two"><label>शैक्षणिक वर्ष<input id="year" autocomplete="off"></label><span class="fi"><input type="file" id="logo" accept="image/*"><label class="btn wide" for="logo" id="logol">शाळेचा लोगो</label></span></div>
+  <button type="button" class="btn wide" id="nologo" hidden>लोगो काढा</button>
+  <a class="btn go wide" href="#add">हे डिझाईन वापरा, विद्यार्थी जोडा</a></div>
 </section>
 
 <section id="p-add" hidden>
@@ -47,6 +59,9 @@
     <div class="two"><label>हजेरी क्र.<input id="f-roll" inputmode="numeric"></label><label>रक्तगट (ऐच्छिक)<input id="f-blood"></label></div>
     <div class="two"><label>जन्मदिनांक<input id="f-dob" placeholder="dd/mm/yyyy"></label><label>पालकांचा मोबाईल<input id="f-mob" inputmode="tel"></label></div>
     <label>पत्ता<input id="f-addr"></label>
+    <div class="pre"><h2>कार्ड असे दिसेल</h2><canvas id="cv" width="610" height="383" role="img" aria-label="विद्यार्थ्याच्या ओळखपत्राचा नमुना"></canvas>
+    <div class="fix" id="fix" hidden><label>फोटो आकार<input type="range" id="r-z" min="1" max="3" step=".05"></label><label>डावे-उजवे<input type="range" id="r-x" min="0" max="1" step=".02"></label><label>वर-खाली<input type="range" id="r-y" min="0" max="1" step=".02"></label></div>
+    <a class="btn wide" href="#design">डिझाईन किंवा रंग बदला</a></div>
     <p id="err" class="err" role="alert"></p>
     <button class="btn go wide" id="save">जतन करा व पुढचा</button>
     <button type="button" class="btn wide" id="clr">रिकामे करा</button>
@@ -82,6 +97,7 @@
 <nav aria-label="मुख्य"><a href="#home" data-t="home"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-2v9h-5v-6h-4v6H5v-9H3z"/></svg>मुख्य</a><a href="#add" data-t="add"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/></svg>जोडा</a><a href="#list" data-t="list"><svg viewBox="0 0 24 24"><path d="M4 5h3v3H4zm5 0h11v3H9zm-5 6h3v3H4zm5 0h11v3H9zm-5 6h3v3H4zm5 0h11v3H9z"/></svg>यादी</a><a href="#send" data-t="send"><svg viewBox="0 0 24 24"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg>पाठवा</a></nav>
 <div id="toast" role="status" hidden><span id="tm"></span><button id="tu" hidden>परत आणा</button></div>
 <noscript>हे ॲप चालण्यासाठी JavaScript सुरू असणे आवश्यक आहे.</noscript>
+<script src="card.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
