@@ -1,0 +1,66 @@
+/* Plain CSS with system fonts so that it stays fast on old phones. */
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;background:#fff;color:#14213d;font:17px/1.5 "Noto Sans Devanagari","Nirmala UI","Kohinoor Devanagari",sans-serif;padding-bottom:84px;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+[hidden]{display:none!important}
+.w{max-width:640px;margin:0 auto;padding:0 18px}
+h1{font-size:25px;line-height:1.25;margin:0;font-weight:700}
+h2{font-size:20px;line-height:1.3;margin:28px 0 4px}
+.hero{background:#143d94;color:#fff;padding:0 0 56px}
+.hero .w{display:grid;grid-template-columns:minmax(0,1fr) 132px;align-items:center}
+.hero .w>div{grid-column:1;grid-row:1;padding-top:14px}
+.hero h1{font-size:30px}
+.hero p{margin:8px 0 0;color:#d5e2ff}
+.art{grid-column:2;grid-row:1;width:132px;display:block}
+.up{margin-top:-38px}
+.stats{background:#ffc936;border-radius:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;padding:12px 6px;font-size:15px;font-weight:600}
+.stats b{display:block;font-size:32px;line-height:1.15}
+.bar{background:#143d94;color:#fff;padding:16px 0}
+.bar .w{display:flex;justify-content:space-between;align-items:center}
+.bar span{color:#ffc936;font-weight:700;margin-left:12px;white-space:nowrap}
+label,.lb{display:block;font-weight:600;font-size:15px;margin-top:14px}
+input,textarea{display:block;width:100%;margin-top:4px;font-family:inherit;font-size:17px;line-height:1.4;color:#14213d;background:#eef4ff;border:2px solid #eef4ff;border-bottom-color:#7f97c9;border-radius:10px 10px 4px 4px;min-height:50px;padding:10px 12px}
+input:focus,textarea:focus{outline:0;border-color:#143d94;background:#fff}
+::placeholder{color:#5c6b8c;opacity:1}
+.btn{display:block;font-family:inherit;font-size:17px;font-weight:700;line-height:1.3;text-align:center;text-decoration:none;color:#143d94;background:#fff;border:2px solid #143d94;border-radius:12px;min-height:50px;padding:12px 16px;margin-top:12px;cursor:pointer}
+.wide{width:100%}
+.go{background:#143d94;color:#fff}
+.red{color:#b3202a;border-color:#b3202a}
+.btn:active{opacity:.75}
+button:disabled{opacity:.5}
+a:focus-visible,button:focus-visible,.fi input:focus+label,.ck input:focus{outline:3px solid #ff6b57;outline-offset:2px}
+.step{display:flex;align-items:center;color:inherit;text-decoration:none;padding:13px 0;border-bottom:1px solid #cdd8ee}
+.step i{flex:none;width:42px;height:42px;line-height:42px;border-radius:50%;background:#ff6b57;color:#14213d;font-style:normal;font-weight:700;font-size:20px;text-align:center;margin-right:14px}
+.step b{display:block;font-size:18px}
+.shot{display:grid;grid-template-columns:122px minmax(0,1fr);grid-gap:16px;align-items:center;padding-top:18px}
+#pv{display:block;width:122px;height:156px;object-fit:cover;border-radius:14px;border:4px solid #ffc936;background:#bfe3fb}
+.shot .btn{margin:0 0 10px}
+.fi{position:relative;display:block}
+.fi input{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0;border:0;overflow:hidden}
+.note{color:#43527a;font-size:15px;margin:8px 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:14px;align-items:end}
+.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-gap:8px;margin-top:6px}
+.chips button{font-family:inherit;font-size:20px;font-weight:700;line-height:1;min-height:46px;border-radius:10px;border:2px solid #7f97c9;background:#fff;color:#14213d;padding:0}
+.chips .on{background:#ffc936;border-color:#14213d}
+.err{color:#b3202a;font-weight:600;margin:12px 0 0}
+ul{list-style:none;margin:14px 0 0;padding:0}
+#rows li{display:grid;grid-template-columns:46px minmax(0,1fr) auto;grid-gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #cdd8ee}
+#rows img,#rows i{display:block;width:46px;height:58px;border-radius:8px;object-fit:cover;background:#bfe3fb}
+#rows b{display:block;line-height:1.3;overflow-wrap:break-word}
+#rows small{font-size:15px;color:#43527a}
+#rows .no{color:#b3202a;font-weight:700}
+#rows button{font-family:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 10px;border:0;background:none;color:#143d94}
+#rows button+button{color:#b3202a}
+.empty{padding:24px 0;color:#43527a}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-left:26px;margin:0;font-weight:600}
+.big{font-size:22px;font-weight:700;margin:20px 0 0}
+.ck{display:grid;grid-template-columns:28px minmax(0,1fr);grid-gap:12px;font-size:16px;margin:18px 0}
+.ck input{width:28px;height:28px;min-height:0;margin:0}
+.safe{background:#d9f0ff;border-radius:14px;padding:14px 16px;margin-top:18px;font-size:16px}
+.safe b{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:2px solid #cdd8ee;display:flex;justify-content:center;z-index:2}
+nav a{flex:1;max-width:160px;text-align:center;text-decoration:none;color:#43527a;font-size:14px;font-weight:600;line-height:1.3;padding:7px 0 8px;border-top:4px solid transparent}
+nav svg{display:block;width:26px;height:26px;margin:0 auto;fill:currentColor}
+nav .on{color:#143d94;border-top-color:#ff6b57}
+#toast{position:fixed;left:14px;right:14px;bottom:88px;max-width:600px;margin:0 auto;background:#14213d;color:#fff;border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:3}
+#tu{font-family:inherit;font-size:16px;font-weight:700;color:#ffc936;background:none;border:0;min-height:44px;margin-left:12px;white-space:nowrap}

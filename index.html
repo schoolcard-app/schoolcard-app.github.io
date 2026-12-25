@@ -1,66 +1,87 @@
 <!DOCTYPE html>
-<html lang="mr"><head><meta charset="utf-8"><title>विद्यार्थी माहिती संकलन</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#b3202a"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
-<style>
-:root{color-scheme:light;--red:#b3202a;--sky:#c9e5f8;--line:#8fa3b3;--soft:#4a5a68}
-*{box-sizing:border-box;min-width:0}body{margin:0;background:#fff;color:#17202a;font:17px/1.5 "Noto Sans Devanagari","Nirmala UI","Kohinoor Devanagari",sans-serif}
-.w{max-width:720px;margin:auto;padding:16px}header{background:var(--red);color:#fff}h1{font-size:28px;line-height:1.25;margin:0}h2{font-size:22px;margin:0 0 10px}
-button,.btn{font-family:inherit;font-size:17px;font-weight:600;line-height:1.25;min-height:46px;padding:10px 16px;border-radius:8px;border:1.5px solid var(--line);background:#fff;color:#17202a;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.go{background:var(--red);border-color:var(--red);color:#fff}button:disabled{opacity:.5}:focus-visible{outline:3px solid #2b86c5;outline-offset:2px}
-label{display:block;font-weight:600;font-size:15px}input,textarea{display:block;width:100%;margin-top:3px;font-family:inherit;font-size:17px;font-weight:400;line-height:1.4;min-height:46px;padding:8px 11px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:#17202a}
-input[type=checkbox]{width:26px;min-height:26px;margin:0;flex:none;accent-color:var(--red)}
-.sr{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0}.sr:focus-visible+.btn{outline:3px solid #2b86c5}
-.g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}.f6{grid-column:span 6}.f3{grid-column:span 3}.f2{grid-column:span 2}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.note{color:var(--soft);font-size:15px;margin:8px 0}[hidden]{display:none!important}
-.ph{background:var(--sky)}.ph .w{display:flex;gap:16px;align-items:center}#pv{width:112px;height:144px;object-fit:cover;border:3px solid var(--red);border-radius:6px;background:#fff;flex:none}
-ul{list-style:none;margin:10px 0;padding:0}li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:9px 0}li img,li i{width:44px;height:56px;object-fit:cover;background:var(--sky);border-radius:4px}li b,li small{display:block}li small{color:var(--soft);font-size:15px}li .row{gap:6px;flex-wrap:nowrap}li button{padding:8px 11px}
-.send{background:var(--sky);margin-top:20px}#toast{position:fixed;inset:auto 12px 14px;max-width:560px;margin:auto;background:#17202a;color:#fff;border-radius:10px;padding:10px 16px;display:flex;gap:12px;justify-content:space-between;align-items:center}
-summary{font-weight:600;min-height:44px;cursor:pointer}
-</style></head><body>
-<header><div class="w"><h1>विद्यार्थी माहिती संकलन</h1><div>ओळखपत्रासाठी माहिती व फोटो भरा, शेवटी फाइल पाठवा.</div></div></header>
-<div class="w g" style="padding-bottom:18px"><label class="f6">शाळेचे नाव<input id="sname"></label><label class="f6">गाव, तालुका, जिल्हा<input id="saddr"></label></div>
-<div class="ph"><div class="w"><img id="pv" alt="निवडलेला फोटो"><div><div class="row"><span><input class="sr" type="file" id="cam" accept="image/*" capture="environment"><label class="btn go" for="cam">फोटो काढा</label></span><span><input class="sr" type="file" id="gal" accept="image/*"><label class="btn" for="gal">गॅलरी</label></span></div><p class="note">फोन उभा धरा. चेहरा मध्यभागी आणि पार्श्वभूमी साधी ठेवा.</p></div></div></div>
-<form class="w" id="form" autocomplete="off"><h2 id="fh">नवीन विद्यार्थी</h2><div class="g" id="fs"></div><p class="note" id="err" role="alert" style="color:#a3141e"></p><div class="row"><button class="go">जतन करा व पुढचा</button><button type="button" id="clr">रिकामे करा</button></div></form>
-<div class="w"><h2 id="lh"></h2><button id="queue" class="go" hidden></button><ul id="rows"></ul>
-<details><summary>Excel मधून संपूर्ण वर्ग एकदम आणा</summary><p class="note">रकान्यांचा क्रम: नाव, इयत्ता, तुकडी, हजेरी क्र., जन्मदिनांक, मोबाईल, रक्तगट, पत्ता.</p><label>ओळी पेस्ट करा<textarea id="paste" rows="4"></textarea></label><p class="note" id="perr" role="status"></p><button id="imp">यादीत जोडा</button></details></div>
-<div class="send"><div class="w"><h2>माहिती पाठवा</h2><label class="row" style="flex-wrap:nowrap"><input type="checkbox" id="ok">शाळेच्या परवानगीने आणि पालकांच्या संमतीने ही माहिती फक्त ओळखपत्रासाठी देत आहे.</label>
-<p class="note" id="sum"></p><div class="row"><button class="go" id="share">फाइल पाठवा (WhatsApp / ईमेल)</button><button id="dl">फाइल फोनमध्ये जतन करा</button></div>
-<p class="note">फाइल फक्त ओळखपत्र छापणाऱ्यालाच पाठवा, गटात नको. माहिती कोणत्याही सर्व्हरवर जात नाही; ती या ब्राउझरमध्येच राहते.</p><button id="wipe">काम झाले, या फोनमधील माहिती हटवा</button></div></div>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<title>विद्यार्थी माहिती संकलन</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#143d94">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<section id="p-home">
+  <div class="hero"><div class="w">
+    <svg class="art" viewBox="0 0 150 190" aria-hidden="true"><path d="M52 0l20 46M98 0L78 46" stroke="#ffc936" stroke-width="11"/><rect x="62" y="38" width="26" height="16" rx="5" fill="#0c2a6b"/><rect x="14" y="50" width="122" height="136" rx="14" fill="#fff"/><path d="M14 64a14 14 0 0 1 14-14h94a14 14 0 0 1 14 14v18H14z" fill="#ff6b57"/><rect x="38" y="62" width="74" height="8" rx="4" fill="#fff"/><rect x="49" y="92" width="52" height="52" rx="10" fill="#bfe3fb"/><circle cx="75" cy="112" r="10" fill="#143d94"/><path d="M57 144a18 17 0 0 1 36 0z" fill="#143d94"/><rect x="36" y="153" width="78" height="8" rx="4" fill="#143d94"/><rect x="48" y="167" width="54" height="7" rx="3.5" fill="#9db4dd"/></svg>
+    <div><h1>विद्यार्थी माहिती संकलन</h1><p id="h-school">ओळखपत्रासाठी माहिती व फोटो</p></div>
+  </div></div>
+  <div class="w up">
+    <div class="stats"><div><b id="n-all">0</b>विद्यार्थी</div><div><b id="n-ph">0</b>फोटो पूर्ण</div><div><b id="n-no">0</b>फोटो बाकी</div></div>
+    <button id="resume" class="btn go wide" hidden></button>
+    <button id="inst" class="btn wide" hidden>हे ॲप फोनमध्ये इन्स्टॉल करा</button>
+    <h2>शाळेची माहिती</h2>
+    <label>शाळेचे नाव<input id="sname" autocomplete="off"></label>
+    <label>गाव, तालुका, जिल्हा<input id="saddr" autocomplete="off"></label>
+    <h2>पुढे काय करायचे</h2>
+    <a class="step" href="#add"><i>1</i><span><b>विद्यार्थी जोडा</b>एकेक विद्यार्थी, फोटोसह</span></a>
+    <a class="step" href="#excel"><i>2</i><span><b>किंवा Excel मधून वर्ग आणा</b>मग फक्त फोटो काढा</span></a>
+    <a class="step" href="#send"><i>3</i><span><b>फाइल पाठवा</b>सर्व झाल्यावर एकदाच</span></a>
+  </div>
+</section>
+
+<section id="p-add" hidden>
+  <div class="bar"><div class="w"><h1 id="fh">नवीन विद्यार्थी</h1><span id="fq"></span></div></div>
+  <form class="w" id="form" autocomplete="off" novalidate>
+    <div class="shot"><img id="pv" alt="निवडलेला फोटो"><div>
+      <span class="fi"><input type="file" id="cam" accept="image/*" capture="environment"><label class="btn go wide" for="cam">फोटो काढा</label></span>
+      <span class="fi"><input type="file" id="gal" accept="image/*"><label class="btn wide" for="gal">गॅलरीतून</label></span>
+      <p class="note">फोन उभा धरा, चेहरा मध्यभागी ठेवा.</p></div></div>
+    <label>विद्यार्थ्याचे पूर्ण नाव<input id="f-name"></label>
+    <span class="lb" id="cl">इयत्ता</span><div class="chips" id="chips" role="group" aria-labelledby="cl"></div>
+    <div class="two"><label>इतर इयत्ता<input id="f-cls"></label><label>तुकडी<input id="f-div"></label></div>
+    <div class="two"><label>हजेरी क्र.<input id="f-roll" inputmode="numeric"></label><label>रक्तगट (ऐच्छिक)<input id="f-blood"></label></div>
+    <div class="two"><label>जन्मदिनांक<input id="f-dob" placeholder="dd/mm/yyyy"></label><label>पालकांचा मोबाईल<input id="f-mob" inputmode="tel"></label></div>
+    <label>पत्ता<input id="f-addr"></label>
+    <p id="err" class="err" role="alert"></p>
+    <button class="btn go wide" id="save">जतन करा व पुढचा</button>
+    <button type="button" class="btn wide" id="clr">रिकामे करा</button>
+  </form>
+</section>
+
+<section id="p-list" hidden>
+  <div class="bar"><div class="w"><h1>यादी</h1><span id="lc"></span></div></div>
+  <div class="w"><label>शोधा<input id="q" type="search" placeholder="नाव, इयत्ता किंवा हजेरी क्र."></label>
+  <ul id="rows"></ul><button class="btn wide" id="more" hidden>आणखी दाखवा</button>
+  <a class="btn wide" href="#excel">Excel मधून वर्ग आणा</a></div>
+</section>
+
+<section id="p-excel" hidden>
+  <div class="bar"><div class="w"><h1>Excel मधून वर्ग आणा</h1></div></div>
+  <div class="w"><p>Excel मध्ये रकाने या क्रमाने ठेवा, ओळी कॉपी करा आणि खाली पेस्ट करा:</p>
+  <ol class="cols"><li>नाव</li><li>इयत्ता</li><li>तुकडी</li><li>हजेरी क्र.</li><li>जन्मदिनांक</li><li>मोबाईल</li><li>रक्तगट</li><li>पत्ता</li></ol>
+  <label>ओळी पेस्ट करा<textarea id="paste" rows="7"></textarea></label><p id="perr" class="note" role="status"></p>
+  <button class="btn go wide" id="imp">यादीत जोडा</button></div>
+</section>
+
+<section id="p-send" hidden>
+  <div class="bar"><div class="w"><h1>फाइल पाठवा</h1></div></div>
+  <div class="w"><p class="big" id="sum"></p>
+  <label class="ck"><input type="checkbox" id="ok"><span>शाळेच्या परवानगीने आणि पालकांच्या संमतीने ही माहिती फक्त ओळखपत्रासाठी देत आहे.</span></label>
+  <button class="btn go wide" id="share">WhatsApp / ईमेलने पाठवा</button>
+  <button class="btn wide" id="dl">फाइल फोनमध्ये जतन करा</button>
+  <p class="note">फाइल फक्त ओळखपत्र छापणाऱ्यालाच पाठवा, गटात नको.</p>
+  <div class="safe"><b>तुमची माहिती या फोनमध्येच राहते</b>हे ॲप माहिती कोणत्याही सर्व्हरवर पाठवत नाही. जाहिराती किंवा ट्रॅकिंग नाही.</div>
+  <h2>काम झाल्यावर</h2><button class="btn wide red" id="wipe">या फोनमधील सर्व माहिती हटवा</button></div>
+</section>
+</main>
+<nav aria-label="मुख्य"><a href="#home" data-t="home"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-2v9h-5v-6h-4v6H5v-9H3z"/></svg>मुख्य</a><a href="#add" data-t="add"><svg viewBox="0 0 24 24"><path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/></svg>जोडा</a><a href="#list" data-t="list"><svg viewBox="0 0 24 24"><path d="M4 5h3v3H4zm5 0h11v3H9zm-5 6h3v3H4zm5 0h11v3H9zm-5 6h3v3H4zm5 0h11v3H9z"/></svg>यादी</a><a href="#send" data-t="send"><svg viewBox="0 0 24 24"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg>पाठवा</a></nav>
 <div id="toast" role="status" hidden><span id="tm"></span><button id="tu" hidden>परत आणा</button></div>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});navigator.storage?.persist?.().catch(()=>{});
-{
-const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const F=[['name','विद्यार्थ्याचे पूर्ण नाव','f6'],['cls','इयत्ता','f2'],['div','तुकडी','f2'],['roll','हजेरी क्र.','f2','numeric'],['dob','जन्मदिनांक (dd/mm/yyyy)','f3'],['mob','पालकांचा मोबाईल','f3','tel'],['blood','रक्तगट (ऐच्छिक)','f3'],['addr','पत्ता','f6']];
-const NO="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70 90"><path fill="#dcebf5" d="M0 0h70v90H0z"/><circle cx="35" cy="36" r="15" fill="#8fb0c6"/><ellipse cx="35" cy="92" rx="29" ry="32" fill="#8fb0c6"/></svg>');
-let set={sname:'',saddr:''},list=[],cur={},queue=false,dbp,warned=false,tt,dt;
-const nid=()=>Date.now()+'-'+Math.random().toString(36).slice(2,9);
-const idb=()=>dbp??=new Promise((r,j)=>{const q=indexedDB.open('icard-collect',1);q.onupgradeneeded=()=>{q.result.createObjectStore('st',{keyPath:'id'});q.result.createObjectStore('kv')};q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
-const tx=async(s,f)=>{try{const d=await idb();return await new Promise((r,j)=>{const t=d.transaction(s,'readwrite'),q=f(t.objectStore(s));t.oncomplete=()=>r(q?.result);t.onerror=t.onabort=()=>j(t.error)})}catch{if(!warned){warned=true;toast('इथे माहिती जतन राहत नाही. पान बंद करण्यापूर्वी फाइल पाठवा.')}}};
-const put=s=>tx('st',o=>o.put(s)),del=i=>tx('st',o=>o.delete(i)),kv=(k,v)=>tx('kv',o=>o.put(v,k)),draft=()=>{clearTimeout(dt);dt=setTimeout(()=>kv('draft',cur),300)};
-function toast(m,u){$('tm').textContent=m;$('tu').hidden=!u;$('tu').onclick=()=>{u?.();$('toast').hidden=true};$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,u?9000:4500)}
-async function shrink(f){const u=URL.createObjectURL(f);try{const i=new Image();await new Promise((r,j)=>{i.onload=r;i.onerror=j;i.src=u});const k=Math.min(1,800/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)}finally{URL.revokeObjectURL(u)}}
-$('fs').innerHTML=F.map(f=>`<label class="${f[2]}">${f[1]}<input id="f-${f[0]}"${f[3]?` inputmode="${f[3]}"`:''}></label>`).join('');
-function fill(){for(const f of F)$('f-'+f[0]).value=cur[f[0]]||'';$('pv').src=cur.src||NO;$('fh').textContent=cur.id?'माहिती बदला':'नवीन विद्यार्थी';$('err').textContent=''}
-$('form').oninput=e=>{cur[e.target.id.slice(2)]=e.target.value;draft()};
-for(const k of ['sname','saddr'])$(k).oninput=e=>{set[k]=e.target.value;kv('set',set)};
-for(const i of ['cam','gal'])$(i).onchange=async e=>{const f=e.target.files[0],at=cur;e.target.value='';if(f)try{Object.assign(at,{src:await shrink(f),z:1,x:.5,y:.35});draft();fill()}catch{toast('हा फोटो उघडता आला नाही. JPG किंवा PNG निवडा.')}};
-const lone=()=>list.filter(s=>!s.src),cmp=(a,b)=>[a.cls,a.div].join('-').localeCompare([b.cls,b.div].join('-'),'mr',{numeric:true})||String(a.roll).localeCompare(String(b.roll),'mr',{numeric:true});
-function rows(){list.sort(cmp);const n=lone().length;$('lh').textContent=`यादी: ${list.length} विद्यार्थी`;$('queue').hidden=!n;$('queue').textContent=`${n} फोटो बाकी, सुरू करा`;$('sum').textContent=list.length?`${list.length} विद्यार्थी${n?`, त्यापैकी ${n} फोटो बाकी`:', सर्व फोटोंसह'}`:'अजून कोणी जोडलेले नाही.';
- $('rows').innerHTML=list.map(s=>`<li>${s.src?`<img alt="" loading="lazy" src="${esc(s.src)}">`:'<i></i>'}<div><b>${esc(s.name)}</b><small>इ. ${esc([s.cls,s.div].filter(Boolean).join(' - '))}${s.roll?', क्र. '+esc(s.roll):''}${s.src?'':', फोटो नाही'}</small></div><div class="row"><button data-e="${esc(s.id)}">बदला</button><button data-d="${esc(s.id)}">हटवा</button></div></li>`).join('')}
-const top=()=>$('fh').scrollIntoView({block:'center'});
-$('form').onsubmit=e=>{e.preventDefault();if(!cur.name?.trim()||!cur.cls?.trim()){$('err').textContent='नाव आणि इयत्ता भरणे आवश्यक आहे.';return}for(const f of F)cur[f[0]]=(cur[f[0]]||'').trim();
- if(cur.mob&&!/^\d{10}$/.test(cur.mob.replace(/[\s-]/g,''))){$('err').textContent='मोबाईल क्रमांक 10 अंकी इंग्रजी अंकांत लिहा किंवा रिकामा ठेवा.';return}
- const s=cur,ed=!!s.id;s.id??=nid();const i=list.findIndex(a=>a.id==s.id);i<0?list.push(s):list[i]=s;put(s);const nx=queue&&lone().sort(cmp).find(a=>a.id!=s.id);if(nx)cur={...nx};else{queue=false;cur=ed?{}:{cls:s.cls,div:s.div,roll:/^\d+$/.test(s.roll)?String(+s.roll+1):''}}draft();fill();rows();toast(s.name+' जतन झाले'+(s.src?'':' (फोटो बाकी)'));top()};
-$('clr').onclick=()=>{const o=cur;cur={};queue=false;fill();draft();toast('फॉर्म रिकामा केला',()=>{cur=o;fill();draft()})};
-$('queue').onclick=()=>{queue=true;cur={...lone()[0]};draft();fill();top()};
-$('rows').onclick=e=>{const {e:i,d}=e.target.dataset;if(i){cur={...list.find(s=>s.id==i)};queue=false;draft();fill();top()}if(d){const s=list.find(a=>a.id==d);list=list.filter(a=>a!=s);del(d);if(cur.id==d){cur={};fill();draft()}rows();toast(s.name+' हटवले',()=>{list.push(s);put(s);rows()})}};
-$('imp').onclick=()=>{let n=0,bad=0;$('paste').value.split(/\r?\n/).filter(l=>l.trim()).forEach((l,i)=>{const c=(l.includes('\t')?l.split('\t'):l.split(',')).map(a=>a.trim().replace(/^"|"$/g,''));if(!i&&/नाव|name/i.test(c[0]))return;if(!c[0]||!c[1]){bad++;return}const s={id:nid()};['name','cls','div','roll','dob','mob','blood'].forEach((k,j)=>s[k]=c[j]||'');s.addr=c.slice(7).filter(Boolean).join(', ');list.push(s);put(s);n++});$('perr').textContent=`${n} विद्यार्थी जोडले.`+(bad?` ${bad} ओळी सोडल्या: नाव किंवा इयत्ता नाही.`:'');if(n&&!bad)$('paste').value='';rows()};
-function file(){if(!set.sname.trim()){toast('आधी शाळेचे नाव भरा.');$('sname').focus();return}if(!list.length){toast('आधी विद्यार्थी जोडा.');return}if(!$('ok').checked){toast('परवानगीच्या चौकटीत खूण करा.');$('ok').focus();return}
- const c=[...new Set(list.map(s=>[s.cls,s.div].filter(Boolean).join('-')))],d=new Date(),n=`icard ${set.sname.trim().slice(0,30)} ${c.length<4?c.join(' '):'sarva'} ${d.getDate()}-${d.getMonth()+1}`.replace(/[^\p{L}\p{M}\p{N} ._-]/gu,'').trim()+'.txt';return new File([JSON.stringify({app:'icard',school:set,list})],n,{type:'text/plain'})}
-const down=f=>{const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);toast('फाइल Downloads मध्ये जतन झाली. ती WhatsApp मध्ये Document म्हणून पाठवा.')};
-$('dl').onclick=()=>{const f=file();f&&down(f)};
-$('share').onclick=async()=>{const f=file();if(!f)return;if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]})}catch(e){if(e.name!='AbortError')down(f)}else down(f)};
-$('wipe').onclick=()=>{const o=list;if(!o.length)return;list=[];o.forEach(s=>del(s.id));cur={};fill();draft();rows();toast(o.length+' विद्यार्थ्यांची माहिती हटवली',()=>{list=o;o.forEach(put);rows()})};
-(async()=>{fill();rows();const [s,l,d]=await Promise.all([tx('kv',o=>o.get('set')),tx('st',o=>o.getAll()),tx('kv',o=>o.get('draft'))]);if(s&&!set.sname)Object.assign(set,s);$('sname').value=set.sname;$('saddr').value=set.saddr;if(l)list=[...l,...list];if(d&&!cur.name)cur=d;fill();rows()})();
-}</script></body></html>
+<noscript>हे ॲप चालण्यासाठी JavaScript सुरू असणे आवश्यक आहे.</noscript>
+<script src="app.js"></script>
+</body>
+</html>
