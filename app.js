@@ -76,8 +76,8 @@ $('form').onsubmit=async e=>{e.preventDefault();if(busy)return;for(const k of F)
   busy=true;$('save').disabled=true;const s=cur,was=!!s.id,q=queue;if(!was)s.id=nid();const i=list.findIndex(a=>a.id===s.id);if(i<0)list.push(s);else list[i]=s;
   const saved=await put(s,curSrc);busy=false;$('save').disabled=false;if(saved)toast(s.name+' जतन झाले'+(s.ph?'':' (फोटो बाकी)'));
   const nx=q?lone().sort(cmp).find(a=>a.id!==s.id):null;
-  if(nx)edit(nx,true);else{queue=false;curSrc=null;full=null;cur=was?{}:{cls:s.cls,div:s.div,roll:/^\d+$/.test(s.roll)?String(+s.roll+1):''};fill();if(was)to(q?'home':'list')}
-  draft();window.scrollTo(0,0)};
+  if(nx)edit(nx,true);else{queue=false;curSrc=null;full=null;cur={};fill();if(was)to(q?'home':'list')}
+  clearTimeout(draftT);kv('draft',{c:cur,p:curSrc});window.scrollTo(0,0)};
 $('clr').onclick=()=>{const o=cur,p=curSrc,q=queue,u=full;cur={};curSrc=null;full=null;queue=false;fill();draft();toast('फॉर्म रिकामा केला',()=>{cur=o;curSrc=p;full=u;queue=q;fill();draft()})};
 $('resume').onclick=()=>{const n=lone().sort(cmp)[0];if(n)edit(n,true)};
 for(const a of document.querySelectorAll('a[href="#add"]'))a.addEventListener('click',()=>{if(queue){queue=false;cur={};curSrc=null;fill();draft()}});
