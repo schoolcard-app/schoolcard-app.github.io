@@ -117,6 +117,13 @@ let wipeT=0;$('wipe').onclick=async()=>{if(!list.length){toast('हटवण्�
 if(!Card.DS[set.dsg])set.dsg=2;
 for(const k of ['sname','saddr'])$(k).oninput=e=>{set[k]=e.target.value;kv('set',set);counts()};
 
+/* updates: reload by itself when nothing is being typed, otherwise offer a button */
+const VER=5;let reg=null,had=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),fresh=false;$('ver').textContent='आवृत्ती '+VER;
+const idle=()=>!busy&&!curSrc&&!queue&&!cur.id&&!F.some(k=>cur[k]);
+if(navigator.serviceWorker){navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had){had=true;return}if(fresh)return;fresh=true;if(idle())location.reload();else{$('upd').textContent='नवीन आवृत्ती आली आहे, सुरू करा';toast('नवीन आवृत्ती आली आहे. जतन केल्यावर मुख्य पानावरून सुरू करा.')}});
+  let last=Date.now();document.addEventListener('visibilitychange',()=>{if(document.hidden||!reg)return;if(fresh&&idle())location.reload();else if(Date.now()-last>300000){last=Date.now();reg.update().catch(()=>{})}})}
+$('upd').onclick=()=>{if(fresh){location.reload();return}if(!reg){location.reload();return}toast('तपासत आहे…');reg.update().then(r=>{if(!(r.installing||r.waiting))toast('हीच सर्वात नवीन आवृत्ती आहे.')}).catch(()=>toast('तपासण्यासाठी इंटरनेट सुरू करा.'))};
+
 /* install */
 let ask=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inst').hidden=false});window.addEventListener('appinstalled',()=>{$('inst').hidden=true;toast('ॲप इन्स्टॉल झाले')});
 $('inst').onclick=()=>{if(ask){ask.prompt();ask=null;$('inst').hidden=true}};
@@ -128,5 +135,5 @@ $('inst').onclick=()=>{if(ask){ask.prompt();ask=null;$('inst').hidden=true}};
     for(const s of list.filter(s=>s.ph&&!s.th)){const p=await photo(s.id);if(p){s.th=scale(await load(p),110,.7);await put(s)}}
   }catch(x){lost()}
   if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>{reg=r}).catch(()=>{})})();
 })();
