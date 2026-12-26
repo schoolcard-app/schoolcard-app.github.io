@@ -144,11 +144,14 @@ $('bk').onclick=()=>file(`poshan-backup-${today()}.json`,new Blob([JSON.stringif
 $('rsb').onclick=()=>$('rsf').click();let inc=null;$('rsf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!='poshan'||!j.K?.cfg?.sch?.length||!j.K.cfg.q)throw 0;if(!confirmR(j))return}catch{toast('ही पोषण आहार नोंदवहीची बॅकअप फाइल नाही.')}};
 function confirmR(j){inc=j;$('rsb').textContent='सध्याची माहिती बदलेल. परत आणण्यासाठी दाबा';$('rsb').onclick=()=>{for(const k in K)if(!(k in inc.K)&&k!='cfg'){K[k]={d:{},r:[]};put(k)}for(const k in inc.K){K[k]=inc.K[k];put(k)}DR={};draft();$('rsb').textContent='बॅकअपमधून परत आणा';$('rsb').onclick=()=>$('rsf').click();start();set();toast('बॅकअप परत आणला.')};return true}
 
+/* रंग */
+const COLS=[['mor','मोरपंखी'],['nila','निळा'],['jam','जांभळा'],['kes','केशरी'],['hir','हिरवा'],['hal','हळदी']],paint=()=>{const c=cfg().col||'mor';document.documentElement.dataset.c=c;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--gold').trim();$('cols').innerHTML=COLS.map(([k,n])=>`<button data-c="${k}" aria-pressed="${k==c}">${n}</button>`).join('')};
+$('cols').onclick=e=>{const c=e.target.dataset.c;if(c){cfg().col=c;put('cfg');paint()}};
 const schs=()=>{$('sch').innerHTML=cfg().sch.map((s,i)=>`<option value="${esc(s.id)}">${esc([s.name||'शाळा '+(i+1),s.med].filter(Boolean).join(', '))}</option>`).join('');$('sch').value=S().id;$('sch').hidden=cfg().sch.length<2&&!S().name};
 let tab='day';$('sch').onchange=e=>{cfg().cur=e.target.value;put('cfg');go(tab)};
 function go(t){tab=t;for(const b of document.querySelectorAll('nav button')){const on=b.dataset.t==t;b.setAttribute('aria-selected',on);$('s-'+b.dataset.t).hidden=!on}({day,stk:stock,rep,set})[t]();scrollTo(0,0)}
 document.querySelector('nav').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(t)go(t)};
-function start(){schs();if(tab=='day'&&document.activeElement?.closest?.('#s-day'))return calc();go(tab)}
+function start(){paint();schs();if(tab=='day'&&document.activeElement?.closest?.('#s-day'))return calc();go(tab)}
 if(!ok)toast('या ब्राउझरमध्ये साठवण बंद आहे. खासगी (Incognito) विंडो वापरू नका.');
 start();cloud();
 }
