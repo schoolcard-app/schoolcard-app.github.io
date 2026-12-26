@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.schoolcard_app.poshan",
+      "sha256_cert_fingerprints": [
+        "69:A0:95:39:F2:16:BC:EA:0D:80:C4:4D:47:CE:46:35:1A:34:20:B1:21:CC:1E:34:15:45:13:06:46:87:48:AA"
+      ]
+    }
+  }
+]
