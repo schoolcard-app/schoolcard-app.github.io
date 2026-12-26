@@ -1,0 +1,9 @@
+/* प्रत्येक फोनसाठी वेगळी परवाना-की. इथे फक्त तपासणीची (public) की आहे. */
+{const $=i=>document.getElementById(i),FREE=10,PUB={"kty": "EC", "crv": "P-256", "x": "qySkeR46JyBF6H8PAwVGm8hBZrQYB0hh6uObIYFmot4", "y": "nmnEWSSNMpsJ0TjuMXDVcbpKFAUis3CiSlZXADx1Gjo"},A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let code=ls.g('poshan-dev')||'',ok=false;if(!/^[A-HJ-NP-Z2-9]{12}$/.test(code)){code=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>A[x&31]).join('');ls.s('poshan-dev',code)}const nice=code.match(/.{4}/g).join('-');
+const used=()=>Math.max(+ls.g('poshan-used')||0,window.poshanDays()),ui=()=>{$('l-code').textContent=nice;$('l-st').textContent=ok?'या फोनसाठी परवाना सुरू आहे.':'मोफत चाचणी: '+Math.max(0,FREE-used())+' नोंदी शिल्लक. पुढे वापरण्यासाठी परवाना-की टाका.';$('l-in').hidden=ok};
+async function check(t){try{const s=Uint8Array.from(atob(t.replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt()),k=await crypto.subtle.importKey('jwk',PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);return await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,s,new TextEncoder().encode('POSHAN1|'+nice))}catch(e){return false}}
+window.poshanGate=()=>ok||used()<FREE;window.poshanSaved=()=>{ls.s('poshan-used',used());ui()};
+$('l-copy').onclick=async()=>{try{await navigator.clipboard.writeText(nice);$('l-msg').textContent='कोड कॉपी झाला.'}catch(e){$('l-msg').textContent='कोड हाताने लिहून घ्या.'}};
+$('l-go').onclick=async()=>{const t=$('l-key').value.trim();if(await check(t)){ls.s('poshan-lic',t);ok=true;$('l-msg').textContent='परवाना सुरू झाला.';ui()}else $('l-msg').textContent='ही की या फोनसाठी नाही. फोन कोड पुन्हा तपासा.'};
+ui();check(ls.g('poshan-lic')||'').then(v=>{ok=v;ui()})}

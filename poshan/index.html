@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="mr"><head><meta charset="utf-8">
+<title>पोषण आहार नोंदवही</title>
+<meta name="claude:search" content="Marathi daily register for the PM POSHAN school meal scheme. Enter how many students ate in classes 1 to 5 and 6 to 8; the page picks the day's menu, works out rice, pulses, oil and spices, subtracts them from stock, records who tasted the food, and makes a monthly A4 PDF register with a separate rice account. Yellow header, white forms, four tabs.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'unsafe-inline';img-src 'self' blob:;manifest-src 'self';worker-src 'self';connect-src 'self';base-uri 'none';form-action 'none'">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#f7bb16">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b140d);--ink:light-dark(#2a1c0c,#f7ecdc);--soft:light-dark(#6a5640,#c9b69d);--line:light-dark(#d9cbb6,#4b3b29);--field:light-dark(#fff,#261c12);--tint:light-dark(#fff3cf,#33260f);--gold:light-dark(#f7bb16,#c98f00);--on:#2a1c0c;--red:light-dark(#a8201a,#ff9d8f);--btn:light-dark(#7d1f14,#ffc53d);--bt:light-dark(#fff,#2a1c0c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Mukta","Noto Sans Devanagari","Nirmala UI",sans-serif;overflow-x:clip;padding-bottom:84px}
+main,.in{max-width:760px;margin:auto;padding:0 16px}
+h2{font-size:21px;line-height:1.25;margin:26px 0 10px}h3{font-size:17px;margin:0 0 8px}p{margin:8px 0}.note{color:var(--soft);font-size:14px}.red{color:var(--red);font-weight:700}
+input,select,button{font:inherit;color:inherit;min-height:46px;border-radius:8px;border:1px solid var(--line);background:var(--field);padding:8px 11px;width:100%}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;flex:none;accent-color:#a8201a}
+button{width:auto;cursor:pointer;font-weight:600}button.go{background:var(--btn);color:var(--bt);border-color:var(--btn)}button.w{width:100%}
+:focus-visible{outline:3px solid #2c6fd1;outline-offset:2px}
+label{display:block;font-size:14px;color:var(--soft)}label>input,label>select{color:var(--ink);font-size:16px;margin-top:3px}label.ck{display:flex;gap:10px;align-items:center;font-size:16px;color:var(--ink);min-height:44px}
+.g{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:10px 0}.g3{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+header{background:var(--gold);color:var(--on)}header .in{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-block:10px}header h1{font-size:20px;line-height:1.2;margin:0}header select{max-width:46%;background:#fff;color:#2a1c0c;border-color:#8a6500}
+.menu{background:var(--gold);color:var(--on);padding:4px 0 18px}.menu .d{display:grid;grid-template-columns:46px 1fr 46px;gap:8px}.menu input,.menu button,.menu select{background:#fff;color:#2a1c0c;border-color:#8a6500}
+.menu b{display:block;font-size:32px;line-height:1.15;margin:14px 0 2px}.menu label{color:#2a1c0c;margin-top:12px}
+.grp{border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}th{font-size:13px;color:var(--soft);font-weight:600}.scroll{overflow-x:auto}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);display:flex;z-index:5}nav button{flex:1;border:0;border-radius:0;min-height:60px;background:none;border-top:4px solid transparent;padding:4px}nav button[aria-selected=true]{border-top-color:var(--gold);background:var(--tint)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal button{padding:4px 0;min-height:44px;font-weight:500}.cal .y{background:var(--gold);color:var(--on);border-color:var(--gold)}.cal .o{color:var(--soft);background:var(--tint)}.cal .m{border:2px solid var(--red);color:var(--red)}.cal span{text-align:center;font-size:13px;color:var(--soft)}
+#toast{position:fixed;inset:auto 16px 92px;max-width:560px;margin:auto;background:#2a1c0c;color:#fff;padding:12px 16px;border-radius:10px;z-index:9}
+#pages img{width:100%;border:1px solid var(--line);display:block;margin:10px 0;background:#fff}
+details{border-bottom:1px solid var(--line);padding:4px 0}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;font-size:17px}
+.mq{border-bottom:1px solid var(--line);padding:10px 0}.mq .q{display:grid;grid-template-columns:1fr 68px 68px;gap:6px;margin-top:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><div class="in"><h1>पोषण आहार नोंदवही</h1><select id="sch" aria-label="शाळा किंवा माध्यम"></select></div></header>
+<section id="s-day">
+<div class="menu"><div class="in"><div class="d"><button id="prev" aria-label="मागचा दिवस">‹</button><input type="date" id="date" aria-label="दिनांक"><button id="next" aria-label="पुढचा दिवस">›</button></div>
+<b id="mname"></b><div id="msub"></div><label id="mlab">पाककृती बदलायची असल्यास<select id="msel"></select></label></div></div>
+<main><p class="note" id="state" role="status"></p>
+<label class="ck"><input type="checkbox" id="off">या दिवशी आहार दिला नाही</label>
+<label id="whyl">कारण<input id="why" list="whys" placeholder="उदा. सार्वजनिक सुटी"></label><datalist id="whys"><option>सार्वजनिक सुटी</option><option>स्थानिक सुटी</option><option>धान्य उपलब्ध नाही</option><option>इंधन उपलब्ध नाही</option></datalist>
+<label class="ck" id="wdl"><input type="checkbox" id="wd">शाळा सुरू होती (कार्यदिनात धरा)</label><div id="fed"><div id="grps"></div>
+<div class="grp"><h3>चव आणि पूरक आहार</h3><div class="g"><label>चव घेणाऱ्याचे नाव<input id="taste" list="staff" autocomplete="off"></label><label>चवीचा अभिप्राय<select id="op"><option>चांगली</option><option>समाधानकारक</option><option>सुधारणा आवश्यक</option></select></label><label>चव घेतल्याची वेळ<input type="time" id="t1"></label><label>आहार वाटप वेळ<input type="time" id="t2"></label></div><datalist id="staff"></datalist><div class="row" id="chips"></div>
+<div class="g"><label>पूरक आहार (दिला असल्यास)<input id="sup" list="sups" placeholder="उदा. केळी, चिक्की"></label><label>शेरा<input id="rem"></label></div><datalist id="sups"><option>फळे</option><option>चिक्की</option><option>राजगिरा लाडू</option><option>गूळ शेंगदाणे</option><option>बेदाणे</option><option>चुरमुरे</option></datalist></div></div>
+<p class="red" id="derr" role="alert"></p><button class="go w" id="savd">दिवसाची नोंद जतन करा</button><p><button id="deld" class="w">ही नोंद काढून टाका</button></p></main></section>
+<section id="s-stk" hidden><main>
+<h2>सध्याचा साठा</h2><p class="note" id="stkn"></p><div class="scroll"><table id="stk"></table></div>
+<h2>साठा आला किंवा वजा करायचा</h2><div class="g"><label>दिनांक<input type="date" id="r-d"></label><label>गट<select id="r-g"></select></label><label>प्रकार<select id="r-k"><option value="in">प्राप्त झाला</option><option value="buy">उसने घेतलेले / विकत</option><option value="out">उसने दिलेले / खराब</option></select></label><label>पावती क्र. / तपशील<input id="r-n"></label></div>
+<p class="note">किलोग्रॅममध्ये लिहा. जे साहित्य आले नाही ते रिकामे ठेवा.</p><div class="g" id="r-i"></div><p class="red" id="rerr" role="alert"></p><button class="go w" id="r-s">साठ्यात जतन करा</button>
+<h2 id="rlh">या महिन्याच्या साठा नोंदी</h2><div id="rl"></div>
+<h2>आरंभी शिल्लक</h2><p class="note">ॲप सुरू करताना एकदाच भरा. निवडलेल्या महिन्याच्या 1 तारखेला वहीत असलेली शिल्लक लिहा. त्याआधीच्या नोंदी साठ्यात धरल्या जात नाहीत.</p><div class="g"><label>सुरुवातीचा महिना<input type="month" id="o-m"></label><label>गट<select id="o-g"></select></label></div><div class="g" id="o-i"></div><button class="w" id="o-s">आरंभी शिल्लक जतन करा</button></main></section>
+<section id="s-rep" hidden><main>
+<h2>मासिक अहवाल</h2><label>महिना<input type="month" id="mon"></label><p id="msum"></p><div class="cal" id="cal"></div><p class="note">पिवळा: नोंद आहे. फिकट: आहार दिला नाही किंवा रविवार. लाल चौकट: नोंद राहिली आहे. दिवसावर दाबल्यास ती नोंद उघडते.</p>
+<h3>प्रिंटमध्ये काय हवे</h3><label class="ck"><input type="checkbox" id="p-a" checked>दैनंदिन नोंदवही, इ. 1 ली ते 5 वी</label><label class="ck"><input type="checkbox" id="p-b" checked>दैनंदिन नोंदवही, इ. 6 वी ते 8 वी</label><label class="ck"><input type="checkbox" id="p-r" checked>तांदूळ नोंदवही (भाग 1)</label><label class="ck"><input type="checkbox" id="p-p" checked>प्रपत्र ब</label><label class="ck"><input type="checkbox" id="p-d" checked>प्रपत्र ड</label><label class="ck"><input type="checkbox" id="p-c" checked>चव नोंदवही</label><label class="ck"><input type="checkbox" id="p-s" checked>दोन्ही गटांचा एकत्र गोषवारा</label>
+<div class="row"><button id="show">पाने पाहा</button><button class="go" id="pdf">A4 PDF जतन करा</button><button id="share" hidden>पाठवा</button></div><p class="note" id="pst" role="status"></p><div id="pages"></div></main></section>
+<section id="s-set" hidden><main>
+<h2>शाळेची माहिती</h2><div class="g"><label>शाळेचे नाव<input id="c-name"></label><label>माध्यम<input id="c-med" placeholder="उदा. मराठी"></label><label>यू-डायस क्र.<input id="c-ud" inputmode="numeric"></label><label>केंद्र, तालुका, जिल्हा<input id="c-tal"></label><label>मुख्याध्यापक<input id="c-hm"></label><label>अध्यक्ष, शाळा व्यवस्थापन समिती<input id="c-adh"></label><label>स्वयंपाकी, मदतनीस मासिक मानधन ₹<input id="c-co" inputmode="numeric"></label></div>
+<label class="ck"><input type="checkbox" id="c-ga">इ. 1 ली ते 5 वी गट आहे</label><label class="ck"><input type="checkbox" id="c-gb">इ. 6 वी ते 8 वी गट आहे</label>
+<label>चव घेणाऱ्यांची नावे (स्वल्पविराम देऊन)<input id="c-st" placeholder="उदा. शिक्षक, पालक, समिती सदस्य यांची नावे"></label><p class="red" id="cerr" role="alert"></p>
+<div class="row"><button class="go" id="c-s">माहिती जतन करा</button><button id="c-new">दुसरी शाळा किंवा माध्यम जोडा</button></div>
+<h2>प्रमाण आणि पाककृती</h2><p class="note">जि.प. छत्रपती संभाजीनगर, सन 2025-26 च्या तक्त्यानुसार भरलेले. नवीन परिपत्रक आल्यास बदला. बदल पुढील नोंदींना लागू होतो; आधी जतन केलेल्या नोंदी तशाच राहतात.</p>
+<label>पहिला, दुसरा आठवडा कसा मोजायचा<select id="q-w"><option value="n">महिन्यातील वार (पहिला सोमवार, दुसरा सोमवार)</option><option value="w">सोमवार ते शनिवार असा पूर्ण आठवडा</option></select></label>
+<details><summary>दररोजचे साहित्य व दर</summary><div id="q-b"></div></details><details><summary>12 पाककृती</summary><div id="q-m"></div></details>
+<details><summary>नवीन साहित्य</summary><div class="row" style="flex-wrap:nowrap"><input id="ni" aria-label="नवीन साहित्याचे नाव" placeholder="उदा. नाचणी"><button id="nib">जोडा</button></div><p class="note">जोडलेले साहित्य साठ्यात आणि पाककृतीच्या यादीत दिसेल.</p></details>
+<p class="red" id="qerr" role="alert"></p><button class="go w" id="q-s">प्रमाण जतन करा</button>
+<h2>परवाना</h2><p id="l-st"></p><p>फोन कोड: <b id="l-code" style="font-size:21px"></b></p><button id="l-copy">कोड कॉपी करा</button><div id="l-in"><p><label>परवाना-की<input id="l-key" autocomplete="off"></label></p><button class="go" id="l-go">परवाना सुरू करा</button></div><p class="note" id="l-msg" role="status"></p>
+<h2>बॅकअप</h2><p class="note" id="where"></p><div class="row"><button class="go" id="bk">बॅकअप फाइल घ्या</button><button id="rsb">बॅकअपमधून परत आणा</button></div><input type="file" id="rsf" accept=".json,.txt,application/json" hidden>
+</main></section>
+<nav role="tablist"><button role="tab" data-t="day" aria-selected="true">रोजची नोंद</button><button role="tab" data-t="stk" aria-selected="false">साठा</button><button role="tab" data-t="rep" aria-selected="false">अहवाल</button><button role="tab" data-t="set" aria-selected="false">सेटिंग</button></nav>
+<div id="toast" role="status" hidden></div>
+<script src="app.js"></script><script src="lic.js"></script><script src="pwa.js"></script></body></html>
