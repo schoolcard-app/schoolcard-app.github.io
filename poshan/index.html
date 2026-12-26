@@ -44,6 +44,8 @@ button.go{background:linear-gradient(color-mix(in srgb,var(--btn) 84%,#fff),var(
 .grp{border-radius:16px;border-color:light-dark(#e6dccd,#4b3b29);background:light-dark(#fffdfa,#221910);box-shadow:0 2px 0 light-dark(#e2d6c4,#0e0905),0 8px 18px light-dark(#0000001c,#00000080)}
 .cal button{box-shadow:0 2px 0 light-dark(#cbbda9,#120c06)}.cal .y{border-color:var(--edge);box-shadow:0 2px 0 var(--edge)}
 nav{box-shadow:0 -4px 14px #0000001f}nav button,nav button:active{box-shadow:none;margin:0;transform:none}
+.al{margin:12px 0 4px;padding:10px 14px;border-radius:12px;list-style:none;border:1px solid;font-size:15px}.al li{padding:4px 0}.al b{display:block}.al.bad{background:light-dark(#fde4e1,#4a1712);color:light-dark(#8c1710,#ffc9c1);border-color:light-dark(#e3a29b,#8a3a31)}.al.soon{background:light-dark(#fff0c9,#40300b);color:light-dark(#6b4700,#ffdf94);border-color:light-dark(#e2bf6a,#7d6220)}.al.ok{background:light-dark(#e4f5e7,#17331d);color:light-dark(#175c2c,#b4e8c0);border-color:light-dark(#a5d3b0,#35613f)}
+#stn{padding:4px 14px}#stn summary{min-height:48px}
 #cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#cols button{color:var(--on);background:linear-gradient(var(--gold),var(--g2));border-color:var(--edge);box-shadow:0 4px 0 var(--edge)}#cols [data-c=hal]{--g2:#e79f00;--on:#2a1c0c;--edge:#8a6500}#cols [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -52,6 +54,8 @@ nav{box-shadow:0 -4px 14px #0000001f}nav button,nav button:active{box-shadow:non
 <div class="menu"><div class="in"><div class="d"><button id="prev" aria-label="मागचा दिवस">‹</button><input type="date" id="date" aria-label="दिनांक"><button id="next" aria-label="पुढचा दिवस">›</button></div>
 <b id="mname"></b><div id="msub"></div><label id="mlab">पाककृती बदलायची असल्यास<select id="msel"></select></label></div></div>
 <main><p class="note" id="state" role="status"></p>
+<details id="stn" class="grp"><summary>सध्याचा एकूण साठा पाहा</summary><p class="note" id="stt"></p><div class="scroll"><table id="stb2"></table></div></details>
+
 <label class="ck"><input type="checkbox" id="off">या दिवशी आहार दिला नाही</label>
 <label id="whyl">कारण<input id="why" list="whys" placeholder="उदा. सार्वजनिक सुटी"></label><datalist id="whys"><option>सार्वजनिक सुटी</option><option>स्थानिक सुटी</option><option>धान्य उपलब्ध नाही</option><option>इंधन उपलब्ध नाही</option></datalist>
 <label class="ck" id="wdl"><input type="checkbox" id="wd">शाळा सुरू होती (कार्यदिनात धरा)</label><div id="fed"><div id="grps"></div>
@@ -80,6 +84,7 @@ nav{box-shadow:0 -4px 14px #0000001f}nav button,nav button:active{box-shadow:non
 <details><summary>दररोजचे साहित्य व दर</summary><div id="q-b"></div></details><details><summary>12 पाककृती</summary><div id="q-m"></div></details>
 <details><summary>नवीन साहित्य</summary><div class="row" style="flex-wrap:nowrap"><input id="ni" aria-label="नवीन साहित्याचे नाव" placeholder="उदा. नाचणी"><button id="nib">जोडा</button></div><p class="note">जोडलेले साहित्य साठ्यात आणि पाककृतीच्या यादीत दिसेल.</p></details>
 <p class="red" id="qerr" role="alert"></p><button class="go w" id="q-s">प्रमाण जतन करा</button>
+<h2>साठा संपण्याची सूचना</h2><label>किती दिवस आधी सूचना हवी<select id="al"><option value="3">शाळेचे 3 दिवस आधी</option><option value="6">शाळेचे 6 दिवस आधी</option><option value="12">शाळेचे 12 दिवस आधी</option></select></label>
 <h2>ॲपचा रंग</h2><div id="cols"></div>
 <h2>परवाना</h2><p id="l-st"></p><p>फोन कोड: <b id="l-code" style="font-size:21px"></b></p><button id="l-copy">कोड कॉपी करा</button><div id="l-in"><p><label>परवाना-की<input id="l-key" autocomplete="off"></label></p><button class="go" id="l-go">परवाना सुरू करा</button></div><p class="note" id="l-msg" role="status"></p>
 <h2>बॅकअप</h2><p class="note" id="where"></p><div class="row"><button class="go" id="bk">बॅकअप फाइल घ्या</button><button id="rsb">बॅकअपमधून परत आणा</button></div><input type="file" id="rsf" accept=".json,.txt,application/json" hidden>
