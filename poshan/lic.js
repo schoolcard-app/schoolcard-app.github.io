@@ -15,7 +15,7 @@ $('l-in').hidden=e==FOR;const w=$('l-warn'),m=c||(n===null||n>NEAR?'':n<0?'प�
 async function check(t,m){try{const s=Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt()),k=await crypto.subtle.importKey('jwk',PUB,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);return await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,s,new TextEncoder().encode(m))}catch(e){return false}}
 /* की बरोबर असल्यास तिची शेवटची तारीख, नाहीतर रिकामे */
 async function until(t,u){t=String(t).replace(/\s/g,'');const p=t.match(/^(\d{8})\.(.+)$/);if(p)return await check(p[2],'POSHAN3|'+nice+'|'+u+'|'+p[1])?p[1]:'';return await check(t,'POSHAN2|'+nice+'|'+u)?FOR:''}
-window.poshanHas=has;window.poshanUI=ui;
+window.poshanCode=nice;/* PIN विसरल्यास: विक्रेत्याने आजच्या तारखेसाठी सही केलेला रीसेट कोड */window.poshanReset=async t=>{t=String(t).replace(/\s/g,'');const n=online||now();for(let i=-1;i<2;i++){const d=day(n);d.setDate(d.getDate()+i);if(await check(t,'POSHANPIN|'+nice+'|'+ymd(d)))return true}return false};window.poshanHas=has;window.poshanUI=ui;
 /* date: नोंदीची तारीख (YYYY-MM-DD). परवानगी असल्यास true, नाहीतर कारण */
 window.poshanGate=date=>{const c=clock();if(c){ui();return c}const e=end(ud()),d=date.replace(/-/g,'');if(e)return d<=e||'परवाना '+show(e)+' पर्यंतच आहे. त्यानंतरच्या तारखेची नोंद करण्यासाठी सेटिंगमध्ये नूतनीकरणाची की टाका. जुन्या नोंदी, PDF आणि बॅकअप सुरू आहेत.';return used()<FREE||'मोफत चाचणीच्या नोंदी संपल्या आहेत. सेटिंगमध्ये या शाळेची परवाना-की टाका. जुन्या नोंदी, PDF आणि बॅकअप सुरूच आहेत.'};
 window.poshanSaved=()=>{if(!has(ud()))ls.s('poshan-used',used());ui()};

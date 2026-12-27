@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'unsafe-inline';img-src 'self' blob:;manifest-src 'self';worker-src 'self';connect-src 'self';base-uri 'none';form-action 'none'">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0b7f86">
-<style>
+<script src="guard.js"></script><style>html[data-lock] body>:not(#lock){display:none!important}#lock{display:none}html[data-lock] #lock{display:block;max-width:420px;margin:12vh auto 0;padding:0 20px}#k-pin{font-size:34px;letter-spacing:.5em;text-align:center;-webkit-text-security:disc}#pn-old,#pn-a,#pn-b{-webkit-text-security:disc}#pn-code{font-size:26px}#b-warn p{margin:0 0 8px}</style><style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1b140d);--ink:light-dark(#2a1c0c,#f7ecdc);--soft:light-dark(#6a5640,#c9b69d);--line:light-dark(#d9cbb6,#4b3b29);--field:light-dark(#fff,#261c12);--tint:light-dark(#fff3cf,#33260f);--gold:#f7bb16;--g2:#e79f00;--on:#2a1c0c;--edge:#8a6500;--red:light-dark(#a8201a,#ff9d8f);--btn:#7d1f14;--b2:#54110a;--bt:#fff}
 [data-c=mor]{--tint:light-dark(#dcf3f2,#12302f);--gold:#0b7f86;--g2:#075b66;--on:#fff;--edge:#064650;--btn:#c2410c;--b2:#842a05}
 [data-c=nila]{--tint:light-dark(#e3ebfd,#1a2440);--gold:#2456c7;--g2:#173a94;--on:#fff;--edge:#122c70;--btn:#c2410c;--b2:#842a05}
@@ -51,11 +51,12 @@ nav{box-shadow:0 -4px 14px #0000001f}nav button,nav button:active{box-shadow:non
 #cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#cols button{color:var(--on);background:linear-gradient(var(--gold),var(--g2));border-color:var(--edge);box-shadow:0 4px 0 var(--edge)}#cols [data-c=hal]{--g2:#e79f00;--on:#2a1c0c;--edge:#8a6500}#cols [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
+<div id="lock"><h1>पोषण आहार नोंदवही</h1><label>4 अंकी PIN<input id="k-pin" type="tel" inputmode="numeric" maxlength="4" autocomplete="off"></label><p class="red" id="k-msg" role="alert"></p><details id="k-f"><summary>PIN विसरलात?</summary><p>PIN ठेवताना मिळालेला रिकव्हरी कोड टाका. तो नसेल तर हा फोन कोड ॲप देणाऱ्याला पाठवून रीसेट कोड मागवा: <b id="k-code"></b></p><label>रिकव्हरी किंवा रीसेट कोड<input id="k-rec" autocomplete="off"></label><p><button class="go" id="k-go">PIN काढा</button></p><p class="note">Chrome किंवा ॲपचा डेटा पुसू नका. तसे केल्यास सर्व नोंदी जातील.</p></details></div>
 <header><div class="in"><h1>पोषण आहार नोंदवही</h1><select id="sch" aria-label="शाळा किंवा माध्यम"></select></div></header>
 <section id="s-day">
 <div class="menu"><div class="in"><div class="d"><button id="prev" aria-label="मागचा दिवस">‹</button><span class="dt"><input type="date" id="date" aria-label="दिनांक"><i id="date-t" aria-hidden="true"></i></span><button id="next" aria-label="पुढचा दिवस">›</button></div>
 <b id="mname"></b><div id="msub"></div><label id="mlab">पाककृती बदलायची असल्यास<select id="msel"></select></label></div></div>
-<main><p id="l-warn" role="status" hidden></p><p class="note" id="state" role="status"></p>
+<main><p id="l-warn" role="status" hidden></p><div id="b-warn" class="al soon" hidden><p id="b-wt"></p><button id="b-now">Drive वर पाठवा</button></div><p class="note" id="state" role="status"></p>
 <details id="stn" class="grp"><summary>सध्याचा एकूण साठा पाहा</summary><p class="note" id="stt"></p><div class="scroll"><table id="stb2"></table></div></details>
 
 <label class="ck"><input type="checkbox" id="off">या दिवशी आहार दिला नाही</label>
@@ -89,7 +90,8 @@ nav{box-shadow:0 -4px 14px #0000001f}nav button,nav button:active{box-shadow:non
 <h2>साठा संपण्याची सूचना</h2><label>किती दिवस आधी सूचना हवी<select id="al"><option value="3">शाळेचे 3 दिवस आधी</option><option value="6">शाळेचे 6 दिवस आधी</option><option value="12">शाळेचे 12 दिवस आधी</option></select></label>
 <h2>ॲपचा रंग</h2><div id="cols"></div>
 <h2>परवाना</h2><p id="l-st"></p><p>फोन कोड: <b id="l-code" style="font-size:21px"></b><br>यू-डायस: <b id="l-ud"></b></p><button id="l-copy">परवान्यासाठी माहिती कॉपी करा</button><div id="l-in"><p><label>परवाना-की<input id="l-key" autocomplete="off"></label></p><button class="go" id="l-go">परवाना सुरू करा</button></div><p class="note" id="l-msg" role="status"></p>
-<h2>बॅकअप</h2><p class="note" id="where"></p><div class="row"><button class="go" id="bk">बॅकअप फाइल घ्या</button><button id="rsb">बॅकअपमधून परत आणा</button></div><input type="file" id="rsf" accept=".json,.txt,application/json" hidden>
+<h2>PIN लॉक</h2><p id="pn-st"></p><label id="pn-oldl">सध्याचा PIN<input id="pn-old" type="tel" inputmode="numeric" autocomplete="off"></label><div class="g"><label>नवीन 4 अंकी PIN<input id="pn-a" type="tel" inputmode="numeric" autocomplete="off"></label><label>PIN पुन्हा लिहा<input id="pn-b" type="tel" inputmode="numeric" autocomplete="off"></label></div><div class="row"><button class="go" id="pn-set"></button><button id="pn-off">PIN काढा</button></div><p id="pn-msg" role="status"></p><div id="pn-rec" class="al soon" hidden>रिकव्हरी कोड: <b id="pn-code"></b>हा कोड कागदावर लिहून ठेवा. PIN विसरल्यास हाच लागेल; तो पुन्हा दाखवला जात नाही.</div>
+<h2>बॅकअप</h2><p class="note" id="where"></p><p id="b-st"></p><label>फोनमध्ये आपोआप बॅकअप<select id="b-per"><option value="1">रोज</option><option value="7">आठवड्यातून एकदा</option><option value="0">बंद</option></select></label><p class="note">ठरलेल्या वेळी दिवसाची नोंद जतन करताना बॅकअप फाइल Downloads मध्ये आपोआप येते.</p><p><button class="go" id="b-send">Drive वर बॅकअप पाठवा</button></p><p class="note" id="b-msg" role="status"></p><div class="row"><button class="go" id="bk">बॅकअप फाइल घ्या</button><button id="rsb">बॅकअपमधून परत आणा</button></div><input type="file" id="rsf" accept=".json,.txt,application/json" hidden>
 </main></section>
 <nav role="tablist"><button role="tab" data-t="day" aria-selected="true">रोजची नोंद</button><button role="tab" data-t="stk" aria-selected="false">साठा</button><button role="tab" data-t="rep" aria-selected="false">अहवाल</button><button role="tab" data-t="set" aria-selected="false">सेटिंग</button></nav>
 <div id="toast" role="status" hidden></div>
