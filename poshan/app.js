@@ -140,7 +140,7 @@ $('show').onclick=async()=>{await ready()};$('pdf').onclick=async e=>{e.target.d
 
 /* सेटिंग */
 const CF={name:'name',med:'med',ud:'ud',tal:'tal',hm:'hm',adh:'adh',co:'co'};
-function where(){$('where').textContent=(db?'माहिती तुमच्या Claude खात्यात आणि या फोनमध्ये जतन होते.':'माहिती फक्त या फोनच्या या ब्राउझरमध्ये जतन होते.')+' तरीही दर आठवड्याला बॅकअप घ्या. बॅकअपमध्ये सर्व शाळा आणि महिने असतात.'}
+function where(){$('where').textContent=(db?'माहिती तुमच्या Claude खात्यात आणि या फोनमध्ये जतन होते.':'रोजच्या नोंदी आणि साठा फक्त या फोनच्या या ब्राउझरमध्ये जतन होतो.')+' तरीही दर आठवड्याला बॅकअप घ्या. बॅकअपमध्ये सर्व शाळा आणि महिने असतात.'}
 const isel=(v,id)=>`<select id="${id}" aria-label="साहित्य"><option value="">साहित्य नाही</option>${stockItems().map(x=>`<option value="${esc(x.i)}" ${x.i==v?'selected':''}>${esc(x.n)}</option>`).join('')}</select>`,qi=(id,v,l)=>`<input id="${id}" inputmode="decimal" aria-label="${l}" value="${v?v/10:''}">`;
 $('al').onchange=e=>{S().al=+e.target.value;put('cfg');toast('सूचनेची वेळ जतन झाली.')};
 function set(){const s=S();$('al').value=s.al||6;for(const k in CF)$('c-'+k).value=s[CF[k]]||'';$('c-ga').checked=!!s.ga;$('c-gb').checked=!!s.gb;for(const g of['a','b'])$('c-p'+g).value=s.pat?.[g]||'';tl();$('cerr').textContent=$('qerr').textContent='';where();const q=cfg().q;$('q-w').value=q.wk||'n';const h='<div class="mq"><div class="q"><span class="note">प्रति विद्यार्थी, ग्रॅम</span><span class="note">1 ते 5</span><span class="note">6 ते 8</span></div></div>';
