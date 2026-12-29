@@ -73,8 +73,7 @@ const dsp=()=>{for(const i of['date','r-d'])$(i+'-t').textContent=$(i).value?dmy
 const touch=()=>{DR[dk()]=F;draft();calc()};
 /* वेळ 12 तासांत दिसते; जतन पूर्वीप्रमाणे HH:MM (24 तास) */
 const h12=v=>{const m=/^(\d\d):(\d\d)$/.exec(v||'');return m?`${+m[1]%12||12}:${m[2]} ${m[1]<12?'AM':'PM'}`:''};
-function tms(){for(const i of['t1','t2']){const v=$(i).value,[h,m]=v?v.split(':'):['',''],a=[];for(let n=0;n<60;n+=5)a.push(two(n));if(m&&!a.includes(m)){a.push(m);a.sort()}$(i+'h').innerHTML='<option value="">तास</option>'+Array.from({length:12},(_,n)=>`<option>${n+1}</option>`).join('');$(i+'m').innerHTML=(v?'':'<option value="">मिनिटे</option>')+a.map(x=>`<option>${x}</option>`).join('');$(i+'h').value=v?+h%12||12:'';$(i+'m').value=m;$(i+'p').value=v&&h>11?'PM':'AM';$(i+'m').disabled=$(i+'p').disabled=!v}}
-for(const i of['t1','t2'])for(const z of['h','m','p'])$(i+z).onchange=()=>{const h=+$(i+'h').value,old=$(i).value;if(!h)$(i).value='';else{const pm=z=='h'&&!old?h==12||h<7:$(i+'p').value=='PM';$(i).value=two(h%12+(pm?12:0))+':'+($(i+'m').value||'00')}$(i).dispatchEvent(new Event('input'));tms()};
+const tms=()=>{for(const i of['t1','t2'])$(i+'-t').textContent=h12($(i).value)||'वेळ निवडा'};for(const i of['t1','t2'])for(const e of['input','change'])$(i).addEventListener(e,tms);
 for(const[i,k]of[['why','why'],['taste','ta'],['paal','pl'],['op','op'],['sup','sup'],['rem','rem'],['t1','t1'],['t2','t2']])$(i).addEventListener('input',e=>{F[k]=e.target.value;touch()});
 $('off').onchange=e=>{F.off=e.target.checked?1:0;if(!F.off&&F.why=='रविवार')$('why').value=F.why='';touch()};$('wd').onchange=e=>{F.wd=+e.target.checked;touch()};$('msel').onchange=e=>{F.mi=+e.target.value;touch()};
 $('grps').addEventListener('input',e=>{const[k,g]=e.target.id.split('-');F.g[g][k]=e.target.value;if(k=='p')$('n-'+g).value=F.g[g].n=e.target.value;touch()});
