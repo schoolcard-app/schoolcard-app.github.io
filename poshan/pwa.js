@@ -16,3 +16,11 @@ addEventListener('appinstalled',()=>{ev=null;box.hidden=false;$('in-t').textCont
 $('in-go').onclick=async()=>{if(!ev){steps();if(jump)toChrome();return}const e=ev;ev=null;try{await e.prompt();const r=await e.userChoice;if(r.outcome!='accepted')steps()}catch(x){steps()}};
 $('in-no').onclick=()=>{try{localStorage.setItem('poshan-in-no',Date.now())}catch(e){}box.hidden=true};
 if(jump)$('in-go').textContent='Chrome मध्ये उघडा आणि इन्स्टॉल करा';show();const fb=()=>{if(location.hash=='#install'&&!box.hidden)steps()};fb();addEventListener('hashchange',fb)}
+
+/* नोंदणी: "माहिती जतन करा" दाबल्यावर फक्त शाळेचे नाव व यू-डायस, प्रत्येक शाळेसाठी एकदाच. इंटरनेट नसल्यास नंतर */
+if(/(^|\.)namitenterprises\.in$|^schoolcard-app\.github\.io$/.test(location.hostname)){const $=i=>document.getElementById(i),KEY='poshan-reg1',URL_='https://docs.google.com/forms/d/e/1FAIpQLScdIZG6b3YmXYeVhs1eNOxTO07Q5Dn6ewWSpVQ2yrHB1aB1qw/formResponse';
+const get=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}},set=r=>{try{localStorage.setItem(KEY,JSON.stringify(r));return true}catch(e){return false}};let busy=false;
+/* r[यू-डायस] = शाळेचे नाव (पाठवायचे बाकी) किंवा 1 (पाठवले) */
+const send=async()=>{if(busy||navigator.onLine===false)return;busy=true;try{for(const u of Object.keys(get())){const n=get()[u];if(typeof n!=='string')continue;await fetch(URL_,{method:'POST',mode:'no-cors',credentials:'omit',referrerPolicy:'no-referrer',body:new URLSearchParams({'entry.239351834':n,'entry.518268739':u})});const r=get();r[u]=1;set(r)}}catch(e){}busy=false};
+$('c-s').addEventListener('click',()=>{const s=window.poshanSchool(),n=String(s.name||'').trim(),u=String(s.ud||'').trim();if(!n||!/^\d{11}$/.test(u)||n!==$('c-name').value.trim()||u!==$('c-ud').value.trim())return;const r=get();if(r[u]!==1){r[u]=n.slice(0,200);if(set(r))send()}});
+addEventListener('online',send);send()}
