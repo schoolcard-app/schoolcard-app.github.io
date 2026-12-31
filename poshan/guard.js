@@ -1,3 +1,6 @@
+/* फोनवर Chrome ची "Desktop site" सेटिंग चालू असल्यास पान कॉम्प्युटरच्या रुंदीत येते; इथे ते मोबाईलच्या मापात आणतो. */
+{const fit=()=>{const e=document.documentElement;e.style.zoom='';const w=screen.width,i=innerWidth;if(navigator.maxTouchPoints>0&&w>0&&w<600&&i>w*1.3)e.style.zoom=Math.min(4,i/w).toFixed(3)};
+fit();addEventListener('load',fit);addEventListener('pageshow',fit);try{screen.orientation.addEventListener('change',()=>setTimeout(fit,300))}catch(e){}}
 /* PIN लॉक आणि आपोआप बॅकअप. PIN फक्त पडदा आहे; माहिती स्वतः कूटबद्ध होत नाही. */
 {const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},d:k=>{try{localStorage.removeItem(k)}catch(e){}}},R=document.documentElement,on=()=>!!ls.g('poshan-pin');
 if(on())R.dataset.lock='1';
